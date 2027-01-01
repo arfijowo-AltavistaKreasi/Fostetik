@@ -1,6 +1,8 @@
 // FOSTETIK - logika antarmuka tools proses foto.
 import { PRESETS, buildName, processItem } from './processor.js';
 import { makeZip } from './zip.js';
+import { makePdf } from './pdf.js';
+import { initRenamer } from './renamer-ui.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -72,15 +74,37 @@ const els = {
   menuEmpty: $('#menuEmpty'),
   resetSearchBtn: $('#resetSearchBtn'),
   menuEmptyReset: $('#menuEmptyReset'),
-  // Bagian pengaturan yang disorot saat tools dibuka
+  // Bagian pengaturan yang disorot saat jalan pintas dipakai
   sizeField: $('#sizeField'),
   formatField: $('#formatField'),
   qualityField: $('#qualityField'),
   nameField: $('#nameField'),
   wmField: $('#wmField'),
   actionPanel: $('#actionPanel'),
+  // Area Batch Image Renamer
+  toolsSectionRename: $('#alatRename'),
+  rnBackBtn: $('#rnBackBtn'),
+  // Area Foto ke PDF
+  toolsSectionPdf: $('#alatPdf'),
+  pdfBackBtn: $('#pdfBackBtn'),
+  pdfDropzone: $('#pdfDropzone'),
+  pdfInput: $('#pdfInput'),
+  pdfPickBtn: $('#pdfPickBtn'),
+  pdfList: $('#pdfList'),
+  pdfSummary: $('#pdfSummary'),
+  pdfClearBtn: $('#pdfClearBtn'),
+  pdfBuildBtn: $('#pdfBuildBtn'),
+  pdfDownloadBtn: $('#pdfDownloadBtn'),
+  pdfProgress: $('#pdfProgress'),
+  pdfProgressFill: $('#pdfProgressFill'),
+  pdfProgressText: $('#pdfProgressText'),
+  pdfHint: $('#pdfHint'),
+  // Jalan pintas dan tombol kembali ke atas
+  shortcutPanel: $('#shortcutPanel'),
+  shortcutList: $('#shortcutList'),
+  toTopBtn: $('#toTopBtn'),
 };
-const menuCards = Array.from(document.querySelectorAll('.menu-card'));
+const filterCards = Array.from(document.querySelectorAll('.menu-card, .shortcut'));
 
 const state = {
   items: [],
@@ -97,78 +121,44 @@ const ICON_DOWNLOAD =
 const ICON_TRASH =
   '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.8 4.2h10.4M6.2 4.2V2.9c0-.4.3-.7.7-.7h2.2c.4 0 .7.3.7.7v1.3M4.2 4.2l.6 8.5c0 .6.5 1 1 1h4.4c.5 0 1-.4 1-1l.6-8.5M6.6 6.8v4.4M9.4 6.8v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// Daftar tools pada panel menu. Setiap kartu membuka area kerja lalu menyorot bagian yang relevan.
-const TOOLS = {
-  resize: {
-    title: 'Resize Massal',
-    desc: 'Ubah ukuran banyak foto sekaligus sesuai preset marketplace atau ukuran custom.',
-    target: () => els.sizeField,
-    after: () => focusEl(els.preset),
+// Tiga tools utama. Hanya "massal" dan "pdf" yang punya area kerja sendiri.
+const WORKSPACES = {
+  massal: {
+    title: 'Proses Foto Massal',
+    desc: 'Tambahkan foto, atur ukuran, kualitas, format, nama file, dan watermark, lalu klik Proses Semua Foto. Hasil siap diunduh satu per satu atau sebagai ZIP.',
   },
-  compress: {
-    title: 'Compress Foto',
-    desc: 'Kecilkan ukuran file dengan slider kualitas. Ukuran sebelum dan sesudah langsung terlihat.',
-    target: () => els.qualityField,
-    after: () => focusEl(els.quality),
+  rename: {
+    title: 'Batch Image Renamer',
+    desc: 'Ganti nama banyak gambar sekaligus tanpa memproses ulang gambarnya. Atur prefix, nomor, dan urutan, lalu ekspor sebagai ZIP, file satuan, atau PDF.',
   },
+  pdf: {
+    title: 'Foto ke PDF',
+    desc: 'Gabungkan beberapa foto menjadi satu dokumen PDF. Satu foto menjadi satu halaman, urut sesuai daftar di bawah.',
+  },
+};
+let renamer = null;
+
+// Jalan pintas hanya membuka Proses Foto Massal lalu menyorot bagian terkait.
+// Tidak ada pengaturan yang diubah, kecuali Watermark yang menyalakan watermark teks.
+const SHORTCUTS = {
+  size: { target: () => els.sizeField, focus: () => els.preset },
+  quality: { target: () => els.qualityField, focus: () => els.quality },
   watermark: {
-    title: 'Watermark',
-    desc: 'Bubuhkan teks atau logo pada semua foto. Atur posisi, ukuran, dan transparansi.',
+    target: () => els.wmField,
     before: () => {
-      if (!els.wmTextOn.checked && !els.wmLogoOn.checked) {
+      if (!els.wmTextOn.checked) {
         els.wmTextOn.checked = true;
         els.wmTextOn.dispatchEvent(new Event('input', { bubbles: true }));
       }
     },
-    target: () => els.wmField,
-    after: () => focusEl(els.wmTextOn.checked ? els.wmText : els.wmLogoOn),
+    focus: () => els.wmText,
   },
-  rename: {
-    title: 'Ganti Nama',
-    desc: 'Ubah nama banyak file sekaligus dengan pola nomor urut otomatis.',
-    target: () => els.nameField,
-    after: () => {
-      focusEl(els.pattern);
-      if (els.pattern.select) els.pattern.select();
-    },
+  format: { target: () => els.formatField, focus: () => $('input[name="format"]:checked') },
+  fit: {
+    target: () => (els.fitField.hidden ? els.sizeField : els.fitField),
+    focus: () => (els.fitField.hidden ? els.preset : els.fit),
   },
-  format: {
-    title: 'Konversi Format',
-    desc: 'Konversi semua foto ke JPG, PNG, atau WebP dalam sekali proses.',
-    target: () => els.formatField,
-    after: () => focusEl($('input[name="format"]:checked')),
-  },
-  crop: {
-    title: 'Crop Foto',
-    desc: 'Pilih ukuran, lalu atur penyesuaian bingkai: potong rapi mengisi bingkai atau muat utuh tanpa dipotong.',
-    before: () => {
-      // Crop membutuhkan ukuran tujuan. Bila masih ukuran asli, pakai preset Shopee.
-      if (els.preset.value === 'original') {
-        els.preset.value = 'shopee';
-        els.preset.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    },
-    target: () => els.fitField,
-    after: () => focusEl(els.fit),
-  },
-  preset: {
-    title: 'Preset Marketplace',
-    desc: 'Pilih ukuran siap pakai untuk Shopee, Tokopedia, TikTok Shop, WhatsApp Status, dan Instagram.',
-    target: () => els.sizeField,
-    after: () => focusEl(els.preset),
-  },
-  zip: {
-    title: 'Download ZIP',
-    desc: 'Setelah semua foto diproses, unduh semuanya sekaligus dalam satu arsip ZIP.',
-    target: () => els.actionPanel,
-    after: () => els.zipBtn.focus({ preventScroll: true }),
-  },
-  all: {
-    title: 'Semua Tools',
-    desc: 'Tambahkan foto, atur resize, kompres, watermark, format, dan nama file, lalu klik Proses Semua Foto.',
-    target: null,
-    after: null,
-  },
+  preset: { target: () => els.sizeField, focus: () => els.preset },
 };
 
 /* ================= Utilitas ================= */
@@ -651,6 +641,309 @@ function loadLogoFile(file) {
   img.src = url;
 }
 
+/* ================= Foto ke PDF ================= */
+
+const pdfState = { items: [], busy: false, resultBlob: null, resultUrl: null };
+
+function renderPdfList() {
+  if (!pdfState.items.length) {
+    els.pdfList.innerHTML =
+      '<li class="pdf-empty">Belum ada foto. Tambahkan foto lewat area unggah di atas, lalu klik Buat PDF.</li>';
+    return;
+  }
+  els.pdfList.innerHTML = '';
+  pdfState.items.forEach((item, index) => {
+    const li = document.createElement('li');
+    li.className = 'pdf-item';
+    li.dataset.id = String(item.id);
+    li.innerHTML = `
+      <span class="pdf-item__num">${index + 1}</span>
+      <span class="pdf-item__thumb"><img src="${item.url}" alt="Pratinjau ${esc(item.name)}" loading="lazy" decoding="async"></span>
+      <span class="pdf-item__body">
+        <p class="pdf-item__name">${esc(item.name)}</p>
+        <p class="pdf-item__meta">${formatBytes(item.size)} · Halaman ${index + 1}</p>
+      </span>
+      <button type="button" class="pdf-item__remove" data-action="pdf-delete" ${pdfState.busy ? 'disabled' : ''} aria-label="Hapus ${esc(item.name)}">${ICON_TRASH} Hapus</button>`;
+    els.pdfList.appendChild(li);
+  });
+}
+
+function invalidatePdfResult() {
+  if (pdfState.resultUrl) URL.revokeObjectURL(pdfState.resultUrl);
+  pdfState.resultUrl = null;
+  pdfState.resultBlob = null;
+}
+
+function resetPdfProgress() {
+  els.pdfProgress.hidden = true;
+  els.pdfProgressFill.style.width = '0%';
+  els.pdfProgressText.textContent = '';
+}
+
+function updatePdfState() {
+  const total = pdfState.items.length;
+  const busy = pdfState.busy;
+  els.pdfBuildBtn.disabled = busy || total === 0;
+  els.pdfDownloadBtn.disabled = busy || !pdfState.resultBlob;
+  els.pdfClearBtn.disabled = busy || total === 0;
+  els.pdfPickBtn.disabled = busy;
+  els.pdfBuildBtn.textContent = busy ? 'Membuat PDF…' : 'Buat PDF';
+
+  let hint;
+  if (!total) hint = 'Tambahkan foto untuk mulai.';
+  else if (busy) hint = '';
+  else if (pdfState.resultBlob) hint = `PDF siap. ${total} halaman. Klik Unduh PDF.`;
+  else hint = `${total} foto siap dibuat PDF. Klik Buat PDF.`;
+  els.pdfHint.textContent = hint;
+  els.pdfHint.hidden = busy;
+}
+
+function updatePdfSummary() {
+  const count = pdfState.items.length;
+  if (!count) {
+    els.pdfSummary.textContent = 'Belum ada foto';
+    return;
+  }
+  const total = pdfState.items.reduce((sum, item) => sum + (item.size || 0), 0);
+  els.pdfSummary.textContent = `${count} foto · total ${formatBytes(total)}`;
+}
+
+function addPdfFiles(fileList) {
+  if (pdfState.busy) {
+    showToast('Tunggu pembuatan PDF selesai.');
+    return;
+  }
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  let added = 0;
+  let skipped = 0;
+  for (const file of files) {
+    if (!isImageFile(file)) {
+      skipped += 1;
+      continue;
+    }
+    pdfState.items.push({
+      id: ++idCounter,
+      file,
+      name: file.name || `foto-${idCounter}`,
+      size: file.size || 0,
+      url: URL.createObjectURL(file),
+    });
+    added += 1;
+  }
+  if (added) {
+    invalidatePdfResult();
+    resetPdfProgress();
+    renderPdfList();
+  }
+  updatePdfSummary();
+  updatePdfState();
+  if (skipped) showToast(`${skipped} file dilewati karena bukan foto.`);
+}
+
+function deletePdfItem(item) {
+  if (pdfState.busy) return;
+  const idx = pdfState.items.indexOf(item);
+  if (idx === -1) return;
+  URL.revokeObjectURL(item.url);
+  pdfState.items.splice(idx, 1);
+  invalidatePdfResult();
+  resetPdfProgress();
+  renderPdfList();
+  updatePdfSummary();
+  updatePdfState();
+}
+
+function clearPdfItems() {
+  if (pdfState.busy || !pdfState.items.length) return;
+  const ok = window.confirm('Kosongkan semua foto PDF?');
+  if (!ok) return;
+  for (const item of pdfState.items) URL.revokeObjectURL(item.url);
+  pdfState.items = [];
+  invalidatePdfResult();
+  resetPdfProgress();
+  renderPdfList();
+  updatePdfSummary();
+  updatePdfState();
+}
+
+function openPdfPicker() {
+  if (pdfState.busy) return;
+  els.pdfInput.click();
+}
+
+async function buildPdf() {
+  if (pdfState.busy || !pdfState.items.length) return;
+  pdfState.busy = true;
+  invalidatePdfResult();
+  resetPdfProgress();
+  renderPdfList();
+  updatePdfState();
+
+  const total = pdfState.items.length;
+  try {
+    const blob = await makePdf(
+      pdfState.items.map((item) => item.file),
+      (done, count) => {
+        els.pdfProgress.hidden = false;
+        const pct = count ? Math.round((done / count) * 100) : 0;
+        els.pdfProgressFill.style.width = `${pct}%`;
+        els.pdfProgressText.textContent =
+          done < count ? `Menyiapkan halaman ${done + 1} dari ${count}…` : `Menyusun dokumen PDF (${count} halaman)…`;
+      }
+    );
+    pdfState.resultBlob = blob;
+    pdfState.resultUrl = URL.createObjectURL(blob);
+    els.pdfProgress.hidden = false;
+    els.pdfProgressFill.style.width = '100%';
+    els.pdfProgressText.textContent = `Selesai. PDF berisi ${total} halaman (${formatBytes(blob.size)}).`;
+  } catch (err) {
+    resetPdfProgress();
+    showToast((err && err.message) || 'PDF gagal dibuat. Coba lagi ya.');
+  } finally {
+    pdfState.busy = false;
+    renderPdfList();
+    updatePdfState();
+  }
+}
+
+function pdfFileName() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `FOSTETIK-foto-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.pdf`;
+}
+
+function downloadPdf() {
+  if (!pdfState.resultUrl || pdfState.busy) return;
+  triggerDownload(pdfState.resultUrl, pdfFileName());
+}
+
+// Event area Foto ke PDF
+els.pdfDropzone.addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  openPdfPicker();
+});
+els.pdfDropzone.addEventListener('keydown', (e) => {
+  if (e.target !== els.pdfDropzone) return;
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    openPdfPicker();
+  }
+});
+els.pdfPickBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  openPdfPicker();
+});
+els.pdfInput.addEventListener('change', () => {
+  const files = els.pdfInput.files;
+  if (files && files.length) addPdfFiles(files);
+  els.pdfInput.value = '';
+});
+for (const evt of ['dragenter', 'dragover']) {
+  els.pdfDropzone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    els.pdfDropzone.classList.add('is-dragover');
+  });
+}
+for (const evt of ['dragleave', 'dragend']) {
+  els.pdfDropzone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    if (e.target === els.pdfDropzone) els.pdfDropzone.classList.remove('is-dragover');
+  });
+}
+els.pdfDropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  els.pdfDropzone.classList.remove('is-dragover');
+  const files = e.dataTransfer && e.dataTransfer.files;
+  if (files && files.length) addPdfFiles(files);
+});
+els.pdfList.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action="pdf-delete"]');
+  if (!btn || btn.disabled) return;
+  const row = btn.closest('.pdf-item');
+  if (!row) return;
+  const item = pdfState.items.find((i) => String(i.id) === row.dataset.id);
+  if (item) deletePdfItem(item);
+});
+els.pdfClearBtn.addEventListener('click', clearPdfItems);
+els.pdfBuildBtn.addEventListener('click', buildPdf);
+els.pdfDownloadBtn.addEventListener('click', downloadPdf);
+
+/* ================= Tombol kembali ke atas ================= */
+
+let toTopFrame = 0;
+const EDITABLE_SELECTOR =
+  'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]), textarea, select';
+
+function isKeyboardOpen() {
+  const vv = window.visualViewport;
+  if (vv && window.innerHeight - vv.height > 120) return true;
+  const small = window.matchMedia('(max-width: 820px)').matches;
+  const el = document.activeElement;
+  return Boolean(small && el && el.matches && el.matches(EDITABLE_SELECTOR));
+}
+
+function updateToTop() {
+  toTopFrame = 0;
+  const btn = els.toTopBtn;
+  if (!btn) return;
+
+  const show = window.scrollY > 600 && els.drawer.hidden && !isKeyboardOpen();
+
+  // Hitung jarak aman agar tombol tidak menutupi tombol aksi penting di kanan bawah.
+  let lift = 0;
+  if (show) {
+    const size = btn.offsetWidth || 48;
+    const baseRight = 16;
+    const baseBottom = 18;
+    const bLeft = window.innerWidth - baseRight - size;
+    const bRight = window.innerWidth - baseRight;
+    const bBottom = window.innerHeight - baseBottom;
+    const bTop = bBottom - size;
+    for (const el of [
+      els.processBtn,
+      els.zipBtn,
+      els.pdfBuildBtn,
+      els.pdfDownloadBtn,
+      $('#rnExportBtn'),
+      $('#rnDownloadBtn'),
+    ]) {
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.bottom < 0 || r.top > window.innerHeight) continue;
+      if (r.right < bLeft - 8 || r.left > bRight + 8) continue;
+      if (r.bottom + 8 <= bTop || r.top - 8 >= bBottom) continue;
+      lift = Math.max(lift, bBottom - r.top + 12);
+    }
+    if (lift > 0) lift = Math.min(lift, Math.max(0, window.innerHeight - size - 24));
+  }
+
+  btn.style.setProperty('--lift', `${Math.round(lift)}px`);
+  btn.classList.toggle('is-visible', show);
+  btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+  btn.tabIndex = show ? 0 : -1;
+}
+
+function scheduleToTop() {
+  if (toTopFrame) return;
+  toTopFrame = requestAnimationFrame(updateToTop);
+}
+
+els.toTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+window.addEventListener('scroll', scheduleToTop, { passive: true });
+window.addEventListener('resize', scheduleToTop);
+window.addEventListener('focusin', scheduleToTop);
+window.addEventListener('focusout', () => setTimeout(scheduleToTop, 60));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', scheduleToTop);
+  window.visualViewport.addEventListener('scroll', scheduleToTop);
+}
+
 /* ================= Event ================= */
 
 els.settingsFieldset.addEventListener('input', () => {
@@ -732,11 +1025,17 @@ els.brandHome.addEventListener('click', (e) => {
   showHome();
 });
 for (const link of $$('.site-footer .brand')) link.addEventListener('click', goHomeFromFooter);
-els.bannerStart.addEventListener('click', () => openTool('all'));
+els.bannerStart.addEventListener('click', () => openTool('massal'));
 els.backBtn.addEventListener('click', showHome);
+els.pdfBackBtn.addEventListener('click', showHome);
+els.rnBackBtn.addEventListener('click', showHome);
 els.menuGrid.addEventListener('click', (e) => {
   const card = e.target.closest('.menu-card');
   if (card) openTool(card.dataset.tool);
+});
+els.shortcutList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.shortcut');
+  if (btn) openShortcut(btn.dataset.target);
 });
 
 els.headerSearchBtn.addEventListener('click', () => {
@@ -794,6 +1093,7 @@ function openDrawer() {
   document.body.classList.add('drawer-open');
   els.menuBtn.setAttribute('aria-expanded', 'true');
   focusEl(els.drawerClose);
+  scheduleToTop();
 }
 
 function closeDrawer() {
@@ -803,62 +1103,100 @@ function closeDrawer() {
   document.body.classList.remove('drawer-open');
   els.menuBtn.setAttribute('aria-expanded', 'false');
   if (hadFocus) focusEl(els.menuBtn);
+  scheduleToTop();
 }
 
+let highlightTimer = 0;
 function highlight(el) {
   if (!el) return;
-  el.classList.remove('is-highlight');
+  clearTimeout(highlightTimer);
+  for (const old of $$('.is-highlight')) old.classList.remove('is-highlight');
   void el.offsetWidth;
   el.classList.add('is-highlight');
-  setTimeout(() => el.classList.remove('is-highlight'), 2000);
+  highlightTimer = setTimeout(() => el.classList.remove('is-highlight'), 2000);
 }
 
 function showHome() {
   closeDrawer();
+  if (renamer) renamer.closePreview();
   els.toolsSection.hidden = true;
+  els.toolsSectionRename.hidden = true;
+  els.toolsSectionPdf.hidden = true;
   els.homeSection.hidden = false;
   window.scrollTo({ top: 0, behavior: 'auto' });
+  scheduleToTop();
+}
+
+function showWorkspace(key) {
+  els.homeSection.hidden = true;
+  els.toolsSection.hidden = key !== 'massal';
+  els.toolsSectionRename.hidden = key !== 'rename';
+  els.toolsSectionPdf.hidden = key !== 'pdf';
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  if (key === 'pdf') updatePdfState();
+  else if (key === 'rename') {
+    if (renamer) renamer.show();
+  } else updateActionState();
+  scheduleToTop();
 }
 
 function openTool(key) {
-  const tool = TOOLS[key] || TOOLS.all;
+  const active = WORKSPACES[key] ? key : 'massal';
+  const tool = WORKSPACES[active];
   closeDrawer();
-  els.homeSection.hidden = true;
-  els.toolsSection.hidden = false;
+  if (active !== 'pdf') {
+    els.toolLabel.textContent = 'Area Kerja';
+    els.toolTitle.textContent = tool.title;
+    els.toolDesc.textContent = tool.desc;
+  }
+  showWorkspace(active);
+}
+
+function openShortcut(targetKey) {
+  const shortcut = SHORTCUTS[targetKey];
+  if (!shortcut) return;
+  closeDrawer();
   els.toolLabel.textContent = 'Area Kerja';
-  els.toolTitle.textContent = tool.title;
-  els.toolDesc.textContent = tool.desc;
-  window.scrollTo({ top: 0, behavior: 'auto' });
-  if (tool.before) tool.before();
+  els.toolTitle.textContent = WORKSPACES.massal.title;
+  els.toolDesc.textContent = WORKSPACES.massal.desc;
+  showWorkspace('massal');
+  // Hanya Watermark yang menyalakan pengaturannya. Pintasan lain tidak mengubah nilai apa pun.
+  if (shortcut.before) shortcut.before();
   updateActionState();
 
   requestAnimationFrame(() => {
-    const target = tool.target ? tool.target() : null;
+    const target = shortcut.target ? shortcut.target() : null;
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       highlight(target);
     }
-    if (tool.after) tool.after();
+    if (shortcut.focus) focusEl(shortcut.focus());
   });
 }
 
 function applyMenuFilter() {
   const query = els.searchInput.value.trim().toLowerCase();
   const tokens = query.split(/\s+/).filter(Boolean);
-  let visible = 0;
+  let mainVisible = 0;
+  let shortcutVisible = 0;
 
-  for (const card of menuCards) {
-    const catOk = menuState.category === 'Semua' || card.dataset.cat === menuState.category;
-    const hay = `${card.dataset.search || ''} ${card.dataset.cat || ''}`.toLowerCase();
+  for (const item of filterCards) {
+    const catOk = menuState.category === 'Semua' || item.dataset.cat === menuState.category;
+    const hay = `${item.dataset.search || ''} ${item.dataset.cat || ''}`.toLowerCase();
     const queryOk = tokens.length === 0 || tokens.some((token) => hay.includes(token));
     const show = catOk && queryOk;
-    card.hidden = !show;
-    if (show) visible += 1;
+    item.hidden = !show;
+    if (show) {
+      if (item.classList.contains('shortcut')) shortcutVisible += 1;
+      else mainVisible += 1;
+    }
   }
 
+  const totalVisible = mainVisible + shortcutVisible;
   const filtered = tokens.length > 0 || menuState.category !== 'Semua';
-  els.menuEmpty.hidden = visible > 0;
-  els.menuGrid.hidden = visible === 0;
+  els.menuEmpty.hidden = totalVisible > 0;
+  els.menuGrid.hidden = mainVisible === 0;
+  els.shortcutPanel.hidden = shortcutVisible === 0;
   els.resetSearchBtn.hidden = !filtered;
   els.filterBtn.classList.toggle('is-active', menuState.category !== 'Semua');
   els.filterBadge.hidden = menuState.category === 'Semua';
@@ -870,7 +1208,9 @@ function applyMenuFilter() {
     if (menuState.category !== 'Semua') parts.push(`kategori ${menuState.category}`);
     const label = parts.join(' dan ');
     els.searchStatus.textContent =
-      visible > 0 ? `Menampilkan ${visible} tools untuk ${label}.` : `Tidak ada tools untuk ${label}.`;
+      totalVisible > 0
+        ? `Menampilkan ${mainVisible} tools dan ${shortcutVisible} jalan pintas untuk ${label}.`
+        : `Tidak ada tools untuk ${label}.`;
     els.searchStatus.hidden = false;
   } else {
     els.searchStatus.textContent = '';
@@ -926,9 +1266,16 @@ if ('serviceWorker' in navigator) {
 
 /* ================= Mulai ================= */
 
+renamer = initRenamer({ formatBytes, showToast, triggerDownload, nextFrame, esc });
 syncControls();
 renderGrid();
 updateSummary();
 updateActionState();
+renderPdfList();
+updatePdfSummary();
+updatePdfState();
 setCategory('Semua');
-if (location.hash === '#alat') openTool('all');
+if (location.hash === '#alat') openTool('massal');
+if (location.hash === '#alatPdf') openTool('pdf');
+if (location.hash === '#alatRename') openTool('rename');
+scheduleToTop();
