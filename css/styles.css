@@ -917,6 +917,8 @@ body.drawer-open { overflow: hidden; }
   overflow: hidden;
 }
 .preview-frame__btn {
+  position: relative;
+  overflow: hidden;
   display: block;
   width: 100%;
   padding: 0;
@@ -931,6 +933,15 @@ body.drawer-open { overflow: hidden; }
 .preview-frame__btn img { transition: transform 0.18s ease; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .preview-frame__btn:hover img { transform: scale(1.03); }
 .preview-frame__btn.is-dragging img { transform: none; }
+.preview-frame__btn .preview-pan-live {
+  position: absolute;
+  aspect-ratio: auto;
+  object-fit: cover;
+  transform: none !important;
+  transition: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
 body.rsz-panning { user-select: none; -webkit-user-select: none; }
 .preview-frame img {
   display: block;

@@ -536,6 +536,7 @@ export function initImageApps(hooks) {
       els.previewAfter.removeAttribute('src');
       els.previewMeta.textContent = '';
       els.previewStatus.textContent = problem;
+      if (app.onPreviewDone) app.onPreviewDone();
       if (pvCtx && pvCtx.app === app && pvCtx.which === 'after') closePreviewLightbox();
       return;
     }
@@ -552,6 +553,7 @@ export function initImageApps(hooks) {
         if (p.url) URL.revokeObjectURL(p.url);
         p.url = res.url;
         els.previewAfter.src = res.url;
+        if (app.onPreviewDone) app.onPreviewDone();
         els.previewMeta.textContent = `${res.width}×${res.height} · ${formatBytes(res.size)}`;
         if (pvCtx && pvCtx.app === app && pvCtx.which === 'after') {
           pv.img.src = res.url;
@@ -567,9 +569,10 @@ export function initImageApps(hooks) {
         els.previewAfter.removeAttribute('src');
         els.previewMeta.textContent = '';
         els.previewStatus.textContent = (err && err.message) || 'Pratinjau belum bisa dibuat. Coba ubah pengaturan.';
+        if (app.onPreviewDone) app.onPreviewDone();
         if (pvCtx && pvCtx.app === app && pvCtx.which === 'after') closePreviewLightbox();
       }
-    }, 180);
+    }, 90);
   }
 
   function update(app) {
@@ -1158,6 +1161,44 @@ export function initImageApps(hooks) {
     /* ===== Geser foto di pratinjau untuk mengatur posisi potongan ===== */
     let panDrag = null;
     let suppressPreviewClick = false;
+    // Tiruan pratinjau langsung saat menggeser: foto asli dipotong dengan CSS
+    // (object-fit: cover + object-position) supaya ikut bergerak tanpa menunggu proses ulang.
+    let panOverlay = null;
+    const clearPanOverlay = () => {
+      if (!panOverlay) return;
+      const host = panOverlay.parentElement;
+      panOverlay.remove();
+      panOverlay = null;
+      if (host) host.classList.remove('is-panning');
+    };
+    const syncPanOverlay = () => {
+      const first = app.state.items[0];
+      const btn = els.preview && els.preview.querySelector('.preview-frame__btn[data-preview-which="after"]');
+      if (!first || !btn || !els.previewAfter) return;
+      const rect = btn.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      if (!panOverlay || panOverlay.parentElement !== btn) {
+        clearPanOverlay();
+        panOverlay = document.createElement('img');
+        panOverlay.className = 'preview-pan-live';
+        panOverlay.alt = '';
+        panOverlay.src = first.origUrl;
+        btn.appendChild(panOverlay);
+        btn.classList.add('is-panning');
+      }
+      const r = els.previewAfter.naturalWidth && els.previewAfter.naturalHeight
+        ? els.previewAfter.naturalWidth / els.previewAfter.naturalHeight
+        : 4 / 3;
+      const frame = 4 / 3;
+      const w = r > frame ? rect.width : rect.height * r;
+      const h = r > frame ? rect.width / r : rect.height;
+      panOverlay.style.width = `${w}px`;
+      panOverlay.style.height = `${h}px`;
+      panOverlay.style.left = `${(rect.width - w) / 2}px`;
+      panOverlay.style.top = `${(rect.height - h) / 2}px`;
+      panOverlay.style.objectPosition = `${app.state.panX * 100}% ${app.state.panY * 100}%`;
+    };
+    app.onPreviewDone = clearPanOverlay;
     const onPanDown = (e) => {
       if (app.state.busy) return;
       const btn = e.target.closest ? e.target.closest('.preview-frame__btn') : null;
@@ -1180,10 +1221,10 @@ export function initImageApps(hooks) {
       if (!panDrag.moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       if (!panDrag.moved) {
         panDrag.moved = true;
-        panDrag.btn.classList.add('is-dragging');
         document.body.classList.add('rsz-panning');
         invalidate(app);
         app.render();
+        syncPanOverlay();
       }
       e.preventDefault();
       const rect = panDrag.btn.getBoundingClientRect();
@@ -1192,17 +1233,18 @@ export function initImageApps(hooks) {
       // Geser foto ke kiri = lihat bagian kanan foto, dan sebaliknya.
       app.state.panX = Math.min(1, Math.max(0, panDrag.panX - dx / w));
       app.state.panY = Math.min(1, Math.max(0, panDrag.panY - dy / h));
-      update(app);
+      syncPanOverlay();
+      if (app.extraUpdate) app.extraUpdate();
     };
     const onPanEnd = (e) => {
       if (!panDrag || e.pointerId !== panDrag.pointerId) return;
       const d = panDrag;
       panDrag = null;
-      d.btn.classList.remove('is-dragging');
       document.body.classList.remove('rsz-panning');
       if (d.moved) {
         suppressPreviewClick = true;
         setTimeout(() => { suppressPreviewClick = false; }, 120);
+        syncPanOverlay();
         update(app);
       }
     };
@@ -1226,6 +1268,7 @@ export function initImageApps(hooks) {
         const [px, py] = btn.dataset.pan.split(',').map(Number);
         app.state.panX = px;
         app.state.panY = py;
+        clearPanOverlay();
         invalidate(app);
         app.render();
         update(app);
