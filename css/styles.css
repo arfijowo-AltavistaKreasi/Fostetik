@@ -253,21 +253,81 @@ code {
 }
 .quota-pill strong { font-weight: 800; color: var(--burgundy); }
 .quota-note { margin: 0.45rem 0 0; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
-.offline-badge {
-  display: inline-flex;
+.home-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.05rem; }
+.home-free-note { margin: 0.6rem 0 0; font-size: 0.8rem; font-weight: 700; color: var(--burgundy); }
+.home-trust {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+}
+.home-trust li { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.home-trust svg { flex: none; width: 15px; height: 15px; color: #14532D; }
+.market-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.6rem 0 0;
-  padding: 0.38rem 0.75rem;
-  border-radius: 999px;
-  background: #EEF7F1;
-  border: 1px solid #BFDCC9;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #14532D;
+  margin: 0.8rem 0 0;
+  padding: 0;
 }
-.offline-badge svg { flex: none; width: 15px; height: 15px; }
+.market-chips li {
+  padding: 0.3rem 0.65rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.market-chips .market-chips__label { padding: 0; background: transparent; border: 0; font-weight: 600; color: var(--muted); }
+
+.home-steps, .home-faq { margin-top: 1.4rem; }
+.home-section-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--black);
+}
+.home-step-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+}
+.home-step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.home-step__num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--gold-2);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.home-step-list strong { display: block; font-size: 0.88rem; font-weight: 800; color: var(--ink); }
+.home-step-list p { margin: 0.2rem 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+.home-faq .faq-list { margin: 0; }
+.home-faq__more { margin: 0.8rem 0 0; }
 
 .app-cards { display: flex; flex-direction: column; gap: 0.7rem; }
 .app-card {
@@ -309,6 +369,22 @@ code {
 .app-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
 .app-card__name { font-size: 0.95rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
 .app-card__desc { font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
+.app-card__benefit { display: block; font-size: 0.76rem; font-weight: 700; line-height: 1.45; color: var(--app-accent, var(--burgundy)); }
+.app-card__badge {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: var(--cream-2);
+  border: 1px solid var(--line);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: var(--burgundy);
+}
+.app-card__badge--popular { background: var(--gold); border-color: var(--gold); color: var(--black); }
 .app-card__arrow { flex: none; display: inline-flex; color: var(--app-accent, var(--burgundy)); }
 .app-card__arrow svg { width: 20px; height: 20px; }
 
@@ -1458,6 +1534,8 @@ body.drawer-open .to-top { opacity: 0 !important; visibility: hidden !important;
   .btn--login { padding: 0.42rem 0.65rem; font-size: 0.74rem; }
   .home { padding: 1.6rem 0 2rem; }
   .home-sub { font-size: 0.9rem; }
+  .home-actions .btn { flex: 1 1 150px; justify-content: center; }
+  .home-step-list { grid-template-columns: minmax(0, 1fr); }
   .app-card { padding: 0.8rem 0.85rem; gap: 0.7rem; }
   .app-card__icon { width: 42px; height: 42px; border-radius: 12px; }
   .app-card__icon svg { width: 22px; height: 22px; }
