@@ -474,6 +474,7 @@ export function initRenamer(hooks) {
           name: `fostetik-renamer-${now}.zip`,
           url: URL.createObjectURL(zipBlob),
           blob: zipBlob,
+          count: okCount,
         };
         setProgress(total, total, `Selesai. ${total} foto masuk ke ZIP (${formatBytes(zipBlob.size)}).`);
       } else {
@@ -491,11 +492,9 @@ export function initRenamer(hooks) {
           });
           okCount += 1;
         }
-        state.exported = { kind: 'files', files };
+        state.exported = { kind: 'files', files, count: okCount };
         setProgress(total, total, `Selesai. ${total} foto siap di-download sebagai file satuan.`);
       }
-
-      if (okCount > 0) consume(okCount);
     } catch (err) {
       revokeExport();
       resetProgress();
@@ -508,24 +507,51 @@ export function initRenamer(hooks) {
     }
   }
 
+  // Jatah gratis baru dikurangi saat pengguna men-download hasil.
+  function chargeExport(ex, onlyItemId) {
+    if (!ex) return;
+    if (ex.kind === 'zip') {
+      if (ex.billed) return;
+      ex.billed = true;
+      if (ex.count > 0) consume(ex.count);
+      return;
+    }
+    if (!ex.files || !ex.files.length) return;
+    if (!ex.billedIds) ex.billedIds = new Set();
+    let n = 0;
+    ex.files.forEach((f, index) => {
+      if (onlyItemId !== undefined && String(f.itemId) !== String(onlyItemId)) return;
+      const key = f.itemId != null ? `i${f.itemId}` : `x${index}`;
+      if (ex.billedIds.has(key)) return;
+      ex.billedIds.add(key);
+      n += 1;
+    });
+    if (n > 0) consume(n);
+  }
+
   async function downloadResult() {
     const ex = state.exported;
     if (!ex || state.busy) return;
     if (ex.kind === 'zip') {
       triggerDownload(ex.url, ex.name);
+      chargeExport(ex);
       return;
     }
     for (const f of ex.files) {
       triggerDownload(f.url, f.name);
       await new Promise((resolve) => setTimeout(resolve, 260));
     }
+    chargeExport(ex);
   }
 
   function downloadOne(itemId) {
     const ex = state.exported;
     if (!ex || ex.kind !== 'files' || state.busy) return;
     const f = ex.files.find((x) => String(x.itemId) === String(itemId));
-    if (f) triggerDownload(f.url, f.name);
+    if (f) {
+      triggerDownload(f.url, f.name);
+      chargeExport(ex, itemId);
+    }
   }
 
   /* ================= Event ================= */

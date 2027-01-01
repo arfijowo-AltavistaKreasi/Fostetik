@@ -42,7 +42,7 @@ export function getRemaining() {
   return Math.max(0, PLAN.free.monthly - readUsed());
 }
 
-/** Kurangi jatah setelah proses berhasil. Kembalikan sisa jatah terbaru. */
+/** Kurangi jatah setelah hasil berhasil di-download. Kembalikan sisa jatah terbaru. */
 export function consume(count) {
   const add = Math.max(0, Math.floor(Number(count) || 0));
   if (!add) return getRemaining();

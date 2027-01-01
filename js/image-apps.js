@@ -522,10 +522,11 @@ export function initImageApps(hooks) {
               name: `foto-ke-pdf-${now}.zip`,
               url: URL.createObjectURL(zipBlob),
               blob: zipBlob,
+              count: total,
             };
           } else {
             const url = URL.createObjectURL(blob);
-            app.state.exported = { kind: 'files', files: [{ name: pdfName, blob, url }] };
+            app.state.exported = { kind: 'files', files: [{ name: pdfName, blob, url, weight: total }], count: total };
           }
           okCount = total;
           setProgress(app, total, total, `Selesai. PDF berisi ${total} halaman (${formatBytes(blob.size)}).`);
@@ -587,6 +588,7 @@ export function initImageApps(hooks) {
               name: `fostetik-multi-ukuran-${now}.zip`,
               url: URL.createObjectURL(zipBlob),
               blob: zipBlob,
+              count: okCount,
             };
             setProgress(
               app,
@@ -639,11 +641,13 @@ export function initImageApps(hooks) {
                 name: `${app.baseName}-${now}.zip`,
                 url: URL.createObjectURL(zipBlob),
                 blob: zipBlob,
+                count: okCount,
               };
             } else {
               app.state.exported = {
                 kind: 'files',
                 files: files.map((f) => ({ ...f, url: URL.createObjectURL(f.blob) })),
+                count: okCount,
               };
             }
             setProgress(
@@ -667,7 +671,6 @@ export function initImageApps(hooks) {
         }
       }
 
-      if (okCount > 0) consume(okCount);
     } finally {
       app.state.busy = false;
       app.render();
@@ -675,22 +678,47 @@ export function initImageApps(hooks) {
     }
   }
 
+  // Jatah gratis baru dikurangi saat pengguna men-download hasil.
+  function chargeExport(app, ex, onlyItemId) {
+    if (!ex) return;
+    if (ex.kind === 'zip') {
+      if (ex.billed) return;
+      ex.billed = true;
+      if (ex.count > 0) consume(ex.count);
+      return;
+    }
+    if (!ex.files || !ex.files.length) return;
+    if (!ex.billedIds) ex.billedIds = new Set();
+    let n = 0;
+    ex.files.forEach((f, index) => {
+      if (onlyItemId !== undefined && String(f.itemId) !== String(onlyItemId)) return;
+      const key = f.itemId != null ? `i${f.itemId}` : `x${index}`;
+      if (ex.billedIds.has(key)) return;
+      ex.billedIds.add(key);
+      n += f.weight || 1;
+    });
+    if (n > 0) consume(n);
+  }
+
   async function downloadExport(app) {
     const ex = app.state.exported;
     if (!ex || app.state.busy) return;
     if (ex.kind === 'zip') {
       triggerDownload(ex.url, ex.name);
+      chargeExport(app, ex);
       return;
     }
     for (const f of ex.files) {
       triggerDownload(f.url, f.name);
       await new Promise((resolve) => setTimeout(resolve, 260));
     }
+    chargeExport(app, ex);
   }
 
   function downloadOne(app, item) {
     if (!item.result || !item.result.url || app.state.busy) return;
     triggerDownload(item.result.url, item.result.name);
+    chargeExport(app, app.state.exported, item.id);
   }
 
   function readPackage(prefix) {
