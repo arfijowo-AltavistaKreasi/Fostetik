@@ -1,5 +1,5 @@
 // Service worker FOSTETIK: simpan semua file inti agar aplikasi bisa dibuka tanpa internet.
-const CACHE = 'fostetik-v16';
+const CACHE = 'fostetik-v17';
 
 const CORE = [
   '/',
@@ -28,9 +28,6 @@ const CORE = [
   '/fonts/plus-jakarta-sans-600.woff2',
   '/fonts/plus-jakarta-sans-700.woff2',
   '/fonts/plus-jakarta-sans-800.woff2',
-  '/fonts/playfair-display-700.woff2',
-  '/fonts/playfair-display-700-italic.woff2',
-  '/fonts/playfair-display-800.woff2',
 ];
 
 self.addEventListener('install', (event) => {
