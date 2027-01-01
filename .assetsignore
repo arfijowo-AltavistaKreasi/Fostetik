@@ -1,0 +1,7 @@
+# File pengembangan yang tidak perlu disajikan ke publik oleh Cloudflare.
+server.mjs
+package.json
+package-lock.json
+README.md
+wrangler.jsonc
+.assetsignore

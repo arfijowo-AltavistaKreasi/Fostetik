@@ -1,0 +1,10 @@
+{
+  // Konfigurasi Cloudflare Workers untuk FOSTETIK.
+  // Situs ini murni file statis: tidak ada kode Worker dan tidak butuh server Node.
+  "name": "fostetik",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    // index.html ada di root repo, jadi folder aset adalah root repo.
+    "directory": "."
+  }
+}
