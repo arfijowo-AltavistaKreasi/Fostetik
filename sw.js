@@ -1,5 +1,5 @@
 // Service worker FOSTETIK: simpan semua file inti agar aplikasi bisa dibuka tanpa internet.
-const CACHE = 'fostetik-v17';
+const CACHE = 'fostetik-v18';
 
 const CORE = [
   '/',

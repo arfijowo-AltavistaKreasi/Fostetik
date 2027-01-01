@@ -246,10 +246,18 @@ window.addEventListener('popstate', () => {
   window.scrollTo({ top: 0, behavior: 'auto' });
 });
 
-for (const btn of $$('.js-login, .js-pro')) {
+for (const btn of $$('.js-login')) {
   btn.addEventListener('click', () => {
-    showToast('Login dan pembayaran Pro sedang disiapkan. Nanti Anda bisa masuk lewat tombol Masuk.');
+    showToast('Login sedang disiapkan. Nanti Anda bisa masuk lewat tombol Masuk.');
   });
+}
+const PRO_WA_TEXT = {
+  bulanan: 'Halo admin FOSTETIK, saya mau upgrade Pro Bulanan (Rp6.000/bulan). Mohon info cara pembayaran dan aktivasi Pro.',
+  tahunan: 'Halo admin FOSTETIK, saya mau upgrade Pro Tahunan (Rp60.000/tahun). Mohon info cara pembayaran dan aktivasi Pro.',
+};
+for (const link of $$('[data-wa-pro]')) {
+  const text = PRO_WA_TEXT[link.dataset.waPro] || PRO_WA_TEXT.bulanan;
+  link.setAttribute('href', `https://wa.me/${WA_HELP_NUMBER}?text=${encodeURIComponent(text)}`);
 }
 for (const btn of $$('.js-install')) {
   btn.addEventListener('click', async () => {

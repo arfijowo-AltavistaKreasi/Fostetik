@@ -21,6 +21,12 @@ function timestamp() {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
 }
 
+function isHeicFile(file) {
+  const type = String((file && file.type) || '').toLowerCase();
+  const name = String((file && file.name) || '');
+  return type === 'image/heic' || type === 'image/heif' || /\.(heic|heif)$/i.test(name);
+}
+
 export function initRenamer(hooks) {
   const { formatBytes, showToast, triggerDownload, nextFrame, esc, setStep } = hooks;
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -247,8 +253,13 @@ export function initRenamer(hooks) {
     if (!files.length) return;
 
     const rejected = [];
+    const heic = [];
     const valid = [];
     for (const file of files) {
+      if (isHeicFile(file)) {
+        heic.push(file.name || 'tanpa nama');
+        continue;
+      }
       if (!isSupportedImage(file)) {
         rejected.push(file.name || 'tanpa nama');
         continue;
@@ -256,13 +267,25 @@ export function initRenamer(hooks) {
       valid.push(file);
     }
 
+    const notes = [];
+    if (heic.length) {
+      const shown = heic.slice(0, 3).join(', ');
+      const more = heic.length > 3 ? `, dan ${heic.length - 3} file lain` : '';
+      notes.push(
+        `${heic.length} foto HEIC (format iPhone) belum didukung: ${shown}${more}. Ubah dulu ke JPG lewat Pengaturan iPhone → Kamera → Format → Paling Kompatibel, lalu upload lagi.`
+      );
+    }
     if (rejected.length) {
       const shown = rejected.slice(0, 3).join(', ');
       const more = rejected.length > 3 ? `, dan ${rejected.length - 3} file lain` : '';
-      setNotice(
+      notes.push(
         `${rejected.length} file bukan foto JPG, PNG, atau WebP: ${shown}${more}. Pilih file JPG, PNG, atau WebP ya.`
       );
-      showToast(`${rejected.length} file bukan foto dan dilewati.`);
+    }
+    if (notes.length) {
+      setNotice(notes.join(' '));
+      if (heic.length) showToast('Foto HEIC belum didukung dan dilewati.');
+      else showToast(`${rejected.length} file bukan foto dan dilewati.`);
     }
 
     if (valid.length) {
@@ -286,7 +309,7 @@ export function initRenamer(hooks) {
           url: URL.createObjectURL(file),
         });
       }
-      if (!rejected.length) setNotice('');
+      if (!notes.length) setNotice('');
       revokeExport();
       resetProgress();
       render();

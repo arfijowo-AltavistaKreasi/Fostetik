@@ -29,11 +29,69 @@ function clampInt(value, min, max, fallback) {
   return Math.min(max, Math.max(min, n));
 }
 
+function isHeicFile(file) {
+  const type = String((file && file.type) || '').toLowerCase();
+  const name = String((file && file.name) || '');
+  return type === 'image/heic' || type === 'image/heif' || /\.(heic|heif)$/i.test(name);
+}
+
 export function initImageApps(hooks) {
   const { esc, formatBytes, showToast, triggerDownload, nextFrame, setStep } = hooks;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   let idCounter = 0;
+
+  /* ================= Lightbox pratinjau sebelum-sesudah ================= */
+
+  const pv = {
+    box: $('#pvLightbox'),
+    img: $('#pvLightboxImg'),
+    caption: $('#pvLightboxCaption'),
+    close: $('#pvLightboxClose'),
+  };
+  let pvCtx = null;
+
+  function previewCaption(app, which) {
+    const first = app.state.items[0];
+    const name = first ? first.name : 'foto';
+    if (which === 'before') return `Sebelum · ${name}`;
+    const meta = app.els.previewMeta ? app.els.previewMeta.textContent : '';
+    return `Sesudah${meta ? ` · ${meta}` : ''} · ${name}`;
+  }
+
+  function closePreviewLightbox() {
+    if (!pv.box || pv.box.hidden) return;
+    pv.box.hidden = true;
+    pv.img.removeAttribute('src');
+    pvCtx = null;
+    document.body.classList.remove('lightbox-open');
+  }
+
+  function openPreviewLightbox(app, which) {
+    if (!pv.box) return;
+    const img = which === 'before' ? app.els.previewBefore : app.els.previewAfter;
+    const src = img && (img.currentSrc || img.getAttribute('src'));
+    if (!src) {
+      showToast('Pratinjau sesudah belum tersedia.');
+      return;
+    }
+    pvCtx = { app, which };
+    pv.img.src = src;
+    pv.img.alt = which === 'before' ? 'Foto sebelum diatur' : 'Foto sesudah diatur';
+    pv.caption.textContent = previewCaption(app, which);
+    pv.box.hidden = false;
+    document.body.classList.add('lightbox-open');
+    try { pv.close.focus({ preventScroll: true }); } catch (_) { /* abaikan */ }
+  }
+
+  if (pv.box) {
+    pv.close.addEventListener('click', closePreviewLightbox);
+    for (const node of $$('[data-pv-close]', pv.box)) node.addEventListener('click', closePreviewLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !pv.box.hidden) closePreviewLightbox();
+    });
+    window.addEventListener('pagehide', closePreviewLightbox);
+  }
 
   function appEls(prefix) {
     const id = (name) => $(`#${prefix}${name}`);
@@ -158,19 +216,32 @@ export function initImageApps(hooks) {
 
     const valid = [];
     const rejected = [];
+    const heic = [];
     for (const file of files) {
-      if (photoInfo(file)) valid.push(file);
+      if (isHeicFile(file)) heic.push(file.name || 'tanpa nama');
+      else if (photoInfo(file)) valid.push(file);
       else rejected.push(file.name || 'tanpa nama');
     }
 
+    const notes = [];
+    if (heic.length) {
+      const shown = heic.slice(0, 3).join(', ');
+      const more = heic.length > 3 ? `, dan ${heic.length - 3} file lain` : '';
+      notes.push(
+        `${heic.length} foto HEIC (format iPhone) belum didukung: ${shown}${more}. Ubah dulu ke JPG lewat Pengaturan iPhone → Kamera → Format → Paling Kompatibel, lalu upload lagi.`
+      );
+    }
     if (rejected.length) {
       const shown = rejected.slice(0, 3).join(', ');
       const more = rejected.length > 3 ? `, dan ${rejected.length - 3} file lain` : '';
-      showNotice(
-        app,
+      notes.push(
         `${rejected.length} file bukan foto JPG, PNG, atau WebP: ${shown}${more}. Pilih file JPG, PNG, atau WebP ya.`
       );
-      showToast(`${rejected.length} file bukan foto dan dilewati.`);
+    }
+    if (notes.length) {
+      showNotice(app, notes.join(' '));
+      if (heic.length) showToast('Foto HEIC belum didukung dan dilewati.');
+      else showToast(`${rejected.length} file bukan foto dan dilewati.`);
     }
 
     if (valid.length) {
@@ -184,7 +255,7 @@ export function initImageApps(hooks) {
         return;
       }
       for (const file of valid) app.state.items.push(makeItem(file));
-      if (!rejected.length) clearNotice(app);
+      if (!notes.length) clearNotice(app);
       invalidate(app);
       resetProgress(app);
       app.render();
@@ -272,6 +343,13 @@ export function initImageApps(hooks) {
     els.clearBtn.addEventListener('click', () => clearAll(app));
     els.processBtn.addEventListener('click', () => runProcess(app));
     els.downloadBtn.addEventListener('click', () => downloadExport(app));
+    if (els.preview) {
+      els.preview.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-preview-which]');
+        if (!btn) return;
+        openPreviewLightbox(app, btn.dataset.previewWhich);
+      });
+    }
   }
 
   function cardHTML(item, app) {
@@ -410,6 +488,7 @@ export function initImageApps(hooks) {
       box.hidden = true;
       clearTimeout(p.timer);
       p.token += 1;
+      if (pvCtx && pvCtx.app === app) closePreviewLightbox();
       return;
     }
     box.hidden = false;
@@ -425,6 +504,7 @@ export function initImageApps(hooks) {
       els.previewAfter.removeAttribute('src');
       els.previewMeta.textContent = '';
       els.previewStatus.textContent = problem;
+      if (pvCtx && pvCtx.app === app && pvCtx.which === 'after') closePreviewLightbox();
       return;
     }
     clearTimeout(p.timer);
@@ -441,6 +521,10 @@ export function initImageApps(hooks) {
         p.url = res.url;
         els.previewAfter.src = res.url;
         els.previewMeta.textContent = `${res.width}×${res.height} · ${formatBytes(res.size)}`;
+        if (pvCtx && pvCtx.app === app && pvCtx.which === 'after') {
+          pv.img.src = res.url;
+          pv.caption.textContent = previewCaption(app, 'after');
+        }
         els.previewStatus.textContent = res.note
           ? res.note
           : job.type === 'resize' && app.isMulti && app.isMulti()
@@ -451,6 +535,7 @@ export function initImageApps(hooks) {
         els.previewAfter.removeAttribute('src');
         els.previewMeta.textContent = '';
         els.previewStatus.textContent = (err && err.message) || 'Pratinjau belum bisa dibuat. Coba ubah pengaturan.';
+        if (pvCtx && pvCtx.app === app && pvCtx.which === 'after') closePreviewLightbox();
       }
     }, 180);
   }
@@ -1318,6 +1403,7 @@ export function initImageApps(hooks) {
 
   return {
     show(route) {
+      closePreviewLightbox();
       const app = apps.find((a) => a.route === route);
       if (!app) return;
       update(app);

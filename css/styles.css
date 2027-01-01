@@ -250,6 +250,7 @@ code {
   color: #6B5312;
 }
 .quota-pill strong { font-weight: 800; color: var(--burgundy); }
+.quota-note { margin: 0.45rem 0 0; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
 
 .app-cards { display: flex; flex-direction: column; gap: 0.7rem; }
 .app-card {
@@ -782,6 +783,18 @@ body.drawer-open { overflow: hidden; }
   background: var(--white);
   overflow: hidden;
 }
+.preview-frame__btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #F4EEE3;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.preview-frame__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.preview-frame__btn img { transition: transform 0.18s ease; }
+.preview-frame__btn:hover img { transform: scale(1.03); }
 .preview-frame img {
   display: block;
   width: 100%;

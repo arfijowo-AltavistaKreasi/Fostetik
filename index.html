@@ -95,6 +95,7 @@
           <h1 class="home-title">Alat edit foto untuk UMKM siap jualan online.</h1>
           <p class="home-sub">Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami. 100% Aman</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+          <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
 
         <nav class="app-cards" aria-label="Aplikasi Fostetik">
@@ -180,6 +181,7 @@
           <h1>Kompresi &amp; Ubah Format Foto</h1>
           <p class="app-sub">Perkecil ukuran file atau ganti format JPG, WebP, atau PNG. Ukuran foto tidak diperbesar.</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+          <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
         <ol class="steps" aria-label="Langkah pakai">
           <li data-step="1" class="is-active" aria-current="step">Upload</li>
@@ -226,11 +228,15 @@
               </div>
               <div class="preview-grid">
                 <figure class="preview-frame">
-                  <img id="cmpPreviewBefore" alt="Foto sebelum diatur">
+                  <button type="button" class="preview-frame__btn" data-preview-which="before" aria-label="Perbesar foto sebelum diatur" title="Klik untuk perbesar">
+                    <img id="cmpPreviewBefore" alt="Foto sebelum diatur">
+                  </button>
                   <figcaption>Sebelum</figcaption>
                 </figure>
                 <figure class="preview-frame">
-                  <img id="cmpPreviewAfter" alt="Foto sesudah diatur">
+                  <button type="button" class="preview-frame__btn" data-preview-which="after" aria-label="Perbesar foto sesudah diatur" title="Klik untuk perbesar">
+                    <img id="cmpPreviewAfter" alt="Foto sesudah diatur">
+                  </button>
                   <figcaption>Sesudah</figcaption>
                 </figure>
               </div>
@@ -293,6 +299,7 @@
           <h1>Resize &amp; Crop Foto</h1>
           <p class="app-sub">Ubah ukuran dan potong foto buat marketplace. Format hasil mengikuti format asli foto.</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+          <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
         <ol class="steps" aria-label="Langkah pakai">
           <li data-step="1" class="is-active" aria-current="step">Upload</li>
@@ -339,11 +346,15 @@
               </div>
               <div class="preview-grid">
                 <figure class="preview-frame">
-                  <img id="rszPreviewBefore" alt="Foto sebelum diatur">
+                  <button type="button" class="preview-frame__btn" data-preview-which="before" aria-label="Perbesar foto sebelum diatur" title="Klik untuk perbesar">
+                    <img id="rszPreviewBefore" alt="Foto sebelum diatur">
+                  </button>
                   <figcaption>Sebelum</figcaption>
                 </figure>
                 <figure class="preview-frame">
-                  <img id="rszPreviewAfter" alt="Foto sesudah diatur">
+                  <button type="button" class="preview-frame__btn" data-preview-which="after" aria-label="Perbesar foto sesudah diatur" title="Klik untuk perbesar">
+                    <img id="rszPreviewAfter" alt="Foto sesudah diatur">
+                  </button>
                   <figcaption>Sesudah</figcaption>
                 </figure>
               </div>
@@ -429,6 +440,7 @@
           <h1>Watermark Custom</h1>
           <p class="app-sub">Kasih tulisan atau logo Anda di foto. Format hasil mengikuti format asli foto.</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+          <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
         <ol class="steps" aria-label="Langkah pakai">
           <li data-step="1" class="is-active" aria-current="step">Upload</li>
@@ -475,11 +487,15 @@
               </div>
               <div class="preview-grid">
                 <figure class="preview-frame">
-                  <img id="watPreviewBefore" alt="Foto sebelum diatur">
+                  <button type="button" class="preview-frame__btn" data-preview-which="before" aria-label="Perbesar foto sebelum diatur" title="Klik untuk perbesar">
+                    <img id="watPreviewBefore" alt="Foto sebelum diatur">
+                  </button>
                   <figcaption>Sebelum</figcaption>
                 </figure>
                 <figure class="preview-frame">
-                  <img id="watPreviewAfter" alt="Foto sesudah diatur">
+                  <button type="button" class="preview-frame__btn" data-preview-which="after" aria-label="Perbesar foto sesudah diatur" title="Klik untuk perbesar">
+                    <img id="watPreviewAfter" alt="Foto sesudah diatur">
+                  </button>
                   <figcaption>Sesudah</figcaption>
                 </figure>
               </div>
@@ -610,6 +626,7 @@
           <h1>Convert Foto ke PDF</h1>
           <p class="app-sub">Ubah foto jadi file PDF. Satu foto satu halaman A4, foto lebar otomatis lanskap. Urutan foto bisa diatur.</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+          <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
         <ol class="steps" aria-label="Langkah pakai">
           <li data-step="1" class="is-active" aria-current="step">Upload</li>
@@ -688,6 +705,7 @@
           <h1>Batch Renamer</h1>
           <p class="app-sub">Ganti nama banyak foto sekaligus jadi rapi berurutan. Hanya ganti nama: format dan isi file tidak diubah.</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+          <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
         <ol class="steps" aria-label="Langkah pakai">
           <li data-step="1" class="is-active" aria-current="step">Upload</li>
@@ -807,6 +825,10 @@
             <div class="faq-answer"><p>Iya, gratis. Anda bisa pakai semua aplikasi tanpa daftar dan tanpa bayar, dengan jatah 20 foto sekali proses dan 500 foto sebulan.</p></div>
           </details>
           <details class="faq-item">
+            <summary>Kapan jatah foto berkurang?</summary>
+            <div class="faq-answer"><p>Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses. Foto yang sudah diproses tetapi belum di-download tidak memotong jatah.</p></div>
+          </details>
+          <details class="faq-item">
             <summary>Foto saya disimpan di mana?</summary>
             <div class="faq-answer"><p>Foto Anda tidak disimpan di database kami. Semua proses berjalan langsung di HP atau komputer Anda, jadi foto tidak dikirim ke mana pun.</p></div>
           </details>
@@ -816,7 +838,7 @@
           </details>
           <details class="faq-item">
             <summary>Cara upgrade Pro bagaimana?</summary>
-            <div class="faq-answer"><p>Buka halaman Upgrade Pro, lalu pilih paket Bulanan atau Tahunan. Pembayaran Pro dilakukan manual lewat transfer. Setelah bayar, konfirmasi ke WhatsApp admin FOSTETIK di +62 856-4162-7571.</p></div>
+            <div class="faq-answer"><p>Buka halaman Upgrade Pro, lalu pilih paket Bulanan atau Tahunan. Tombol paket akan membuka WhatsApp admin FOSTETIK di +62 856-4162-7571. Pembayaran Pro dilakukan manual lewat transfer. Setelah bayar, kirim bukti pembayaran ke WhatsApp admin FOSTETIK. Admin akan cek pembayaran dan mengaktifkan Pro secara manual, lalu mengirim kode aktivasi ke Anda.</p></div>
           </details>
           <details class="faq-item">
             <summary>Sudah bayar, Pro saya kapan aktif?</summary>
@@ -828,7 +850,7 @@
           </details>
           <details class="faq-item">
             <summary>Foto format apa saja yang bisa?</summary>
-            <div class="faq-answer"><p>JPG, JPEG, PNG, dan WebP. Hasil resize, watermark, dan ganti nama mengikuti format asli foto Anda. Khusus Kompresi &amp; Ubah Format Foto, Anda bisa pilih hasil JPG, WebP, atau PNG.</p></div>
+            <div class="faq-answer"><p>JPG, JPEG, PNG, dan WebP. Hasil resize, watermark, dan ganti nama mengikuti format asli foto Anda. Khusus Kompresi &amp; Ubah Format Foto, Anda bisa pilih hasil JPG, WebP, atau PNG. Foto HEIC dari iPhone belum didukung, jadi ubah dulu ke JPG lewat Pengaturan iPhone → Kamera → Format → Paling Kompatibel.</p></div>
           </details>
           <details class="faq-item">
             <summary>Kenapa hasil download saya berupa ZIP?</summary>
@@ -878,18 +900,18 @@
             <p class="price-card__name">Pro Bulanan</p>
             <p class="price-card__price">Rp6.000 <span>/ bulan</span></p>
             <p class="price-card__note">Cocok buat coba dulu, berhenti kapan saja.</p>
-            <button type="button" class="btn btn--gold btn--lg js-pro">Pilih Pro Bulanan</button>
+            <a class="btn btn--gold btn--lg" data-wa-pro="bulanan" href="https://wa.me/6285641627571" target="_blank" rel="noopener">Pilih Pro Bulanan</a>
           </article>
           <article class="price-card price-card--best">
             <p class="price-card__tag">Paling hemat</p>
             <p class="price-card__name">Pro Tahunan</p>
             <p class="price-card__price">Rp60.000 <span>/ tahun</span></p>
             <p class="price-card__note">Dapat 2 bulan gratis dibanding bayar bulanan.</p>
-            <button type="button" class="btn btn--burgundy btn--lg js-pro">Pilih Pro Tahunan</button>
+            <a class="btn btn--burgundy btn--lg" data-wa-pro="tahunan" href="https://wa.me/6285641627571" target="_blank" rel="noopener">Pilih Pro Tahunan</a>
           </article>
         </div>
 
-        <p class="pro-note">Login dan pembayaran Pro sedang disiapkan. Tombol di atas nanti mengarah ke halaman masuk dan pembayaran.</p>
+        <p class="pro-note">Pembayaran Pro dilakukan manual lewat transfer. Pilih paket di atas, lalu konfirmasi ke WhatsApp admin FOSTETIK di +62 856-4162-7571. Setelah bayar, kirim bukti pembayaran ke WhatsApp admin. Admin akan cek pembayaran dan mengaktifkan Pro secara manual, lalu mengirim kode aktivasi ke Anda.</p>
       </div>
     </section>
   </main>
@@ -906,6 +928,17 @@
       <p class="site-footer__copy">© 2027 FOSTETIK · TOOLS PROSES FOTO ESTETIK</p>
     </div>
   </footer>
+
+  <div class="lightbox" id="pvLightbox" hidden>
+    <div class="lightbox__overlay" data-pv-close></div>
+    <div class="lightbox__panel" role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+      <button type="button" class="icon-btn lightbox__close" id="pvLightboxClose" aria-label="Tutup pratinjau">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <img id="pvLightboxImg" alt="">
+      <p class="lightbox__caption" id="pvLightboxCaption"></p>
+    </div>
+  </div>
 
   <div class="lightbox" id="rnLightbox" hidden>
     <div class="lightbox__overlay" data-lightbox-close></div>
