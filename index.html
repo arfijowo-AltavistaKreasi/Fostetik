@@ -3,12 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>FOSTETIK - Tools Proses Foto Estetik untuk Penjual Online</title>
-  <meta name="description" content="FOSTETIK adalah tools proses foto massal untuk penjual online: resize, kompres, watermark, dan ganti nama file sekaligus. Semua diproses di browser, foto tidak diunggah ke server.">
+  <title>Fostetik - Alat foto buat jualan online</title>
+  <meta name="description" content="Fostetik: alat foto buat jualan online. Kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto kamu tidak disimpan di database kami.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fostetik">
+  <meta property="og:title" content="Fostetik - Alat foto buat jualan online">
+  <meta property="og:description" content="Kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar.">
+  <meta name="google-site-verification" content="5UKpnltr1SZZBpCrY2DHVS2L1uuqbkaz8Mywfjlk2yk" />
   <meta name="theme-color" content="#0D0D0F">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="FOSTETIK">
+  <meta name="apple-mobile-web-app-title" content="Fostetik">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
@@ -19,15 +24,12 @@
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#beranda">Langsung ke menu</a>
+  <a class="skip-link" href="#konten">Langsung ke konten</a>
 
-  <header class="site-header" id="atas">
+  <header class="site-header" id="siteHeader">
     <div class="container site-header__inner">
-      <button type="button" class="icon-btn" id="menuBtn" aria-label="Buka menu" aria-controls="drawer" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <a class="brand" href="#beranda" id="brandHome" aria-label="FOSTETIK - beranda">
-        <svg class="brand__mark" viewBox="0 0 64 64" role="img" aria-label="Logo FOSTETIK">
+      <a class="brand" href="/" id="brandHome" data-link aria-label="Fostetik - beranda">
+        <svg class="brand__mark" viewBox="0 0 64 64" role="img" aria-label="Logo Fostetik">
           <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="#0D0D0F" stroke="#C9A227" stroke-opacity="0.35" stroke-width="1.5"/>
           <rect x="22" y="17" width="24" height="22" fill="#6E1423"/>
           <rect x="11" y="10" width="27" height="33" rx="1.5" fill="none" stroke="#C9A227" stroke-width="3.6"/>
@@ -38,18 +40,21 @@
           <span class="brand__slogan">TOOLS PROSES FOTO ESTETIK</span>
         </span>
       </a>
-      <button type="button" class="icon-btn" id="headerSearchBtn" aria-label="Cari tools">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="btn btn--outline-gold btn--sm btn--login js-login">Masuk</button>
+        <button type="button" class="icon-btn" id="menuBtn" aria-label="Buka menu" aria-controls="drawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <div class="drawer" id="drawer" hidden>
     <div class="drawer__overlay" data-drawer-close></div>
-    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menu FOSTETIK">
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menu Fostetik">
       <div class="drawer__head">
         <span class="brand brand--drawer">
-          <svg class="brand__mark" viewBox="0 0 64 64" role="img" aria-label="Logo FOSTETIK">
+          <svg class="brand__mark" viewBox="0 0 64 64" role="img" aria-label="Logo Fostetik">
             <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="#0D0D0F" stroke="#C9A227" stroke-opacity="0.35" stroke-width="1.5"/>
             <rect x="22" y="17" width="24" height="22" fill="#6E1423"/>
             <rect x="11" y="10" width="27" height="33" rx="1.5" fill="none" stroke="#C9A227" stroke-width="3.6"/>
@@ -65,153 +70,126 @@
         </button>
       </div>
       <nav class="drawer__nav" aria-label="Navigasi">
-        <button type="button" class="drawer__link" data-drawer-home>
-          <span class="drawer__num">00</span>
-          <span>Beranda</span>
-        </button>
-        <button type="button" class="drawer__link" data-drawer-tool="massal"><span class="drawer__num">01</span><span>Proses Foto Massal</span></button>
-        <button type="button" class="drawer__link" data-drawer-tool="rename"><span class="drawer__num">02</span><span>Batch Image Renamer</span></button>
-        <button type="button" class="drawer__link" data-drawer-tool="pdf"><span class="drawer__num">03</span><span>Foto ke PDF</span></button>
+        <a class="drawer__link" href="/" data-link><span class="drawer__num">01</span><span>Beranda</span></a>
+        <a class="drawer__link" href="/compress-format" data-link><span class="drawer__num">02</span><span>Kompresi &amp; Ubah Format Foto</span></a>
+        <a class="drawer__link" href="/resize-crop" data-link><span class="drawer__num">03</span><span>Resize &amp; Crop Foto</span></a>
+        <a class="drawer__link" href="/watermark" data-link><span class="drawer__num">04</span><span>Watermark Custom</span></a>
+        <a class="drawer__link" href="/pdf-converter" data-link><span class="drawer__num">05</span><span>Convert Foto ke PDF</span></a>
+        <a class="drawer__link" href="/renamer" data-link><span class="drawer__num">06</span><span>Batch Renamer</span></a>
+        <a class="drawer__link" href="/upgrade-pro" data-link><span class="drawer__num">07</span><span>Upgrade Pro</span></a>
+        <a class="drawer__link" href="/faq" data-link><span class="drawer__num">08</span><span>FAQ</span></a>
+        <button type="button" class="drawer__link js-login"><span class="drawer__num">09</span><span>Masuk</span></button>
+        <button type="button" class="drawer__link js-install" id="installBtn"><span class="drawer__num">10</span><span>Pasang Aplikasi</span></button>
       </nav>
       <div class="drawer__foot">
-        <button type="button" class="btn btn--outline-gold" id="installBtn" hidden>Pasang Aplikasi</button>
-        <p class="drawer__note">Semua foto diproses di perangkat Anda. Tidak ada foto yang dikirim ke server.</p>
+        <p class="drawer__note">Foto kamu tidak disimpan di database kami. Semua proses berjalan langsung di HP kamu.</p>
         <p class="drawer__copy">© 2027 FOSTETIK · TOOLS PROSES FOTO ESTETIK</p>
       </div>
     </aside>
   </div>
 
   <main id="konten">
-    <section class="home" id="beranda" aria-label="Menu utama">
+    <!-- ===== Beranda ===== -->
+    <section class="page home" data-page="home" aria-label="Beranda">
       <div class="container">
-        <div class="banner">
-          <span class="banner__mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" focusable="false">
-              <rect x="22" y="17" width="24" height="22" fill="#6E1423"/>
-              <rect x="11" y="10" width="27" height="33" rx="1.5" fill="none" stroke="#C9A227" stroke-width="3.6"/>
-              <rect x="27" y="21" width="27" height="33" rx="1.5" fill="none" stroke="#C9A227" stroke-width="3.6"/>
-            </svg>
-          </span>
-          <h1 class="banner__title">FOSTETIK</h1>
-          <p class="banner__slogan">TOOLS PROSES FOTO ESTETIK</p>
-          <p class="banner__desc">Resize, kompres, watermark, dan unduh foto produk sekaligus. Semua diproses di browser Anda.</p>
-          <button type="button" class="btn btn--gold btn--lg" id="bannerStart">Mulai Proses Foto</button>
+        <div class="home-hero">
+          <h1 class="home-title">Alat foto buat jualan online</h1>
+          <p class="home-sub">Gratis, tanpa daftar. Foto kamu tidak disimpan di database kami.</p>
+          <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
         </div>
 
-        <form class="searchbar" id="searchForm" role="search" aria-label="Cari tools">
-          <div class="searchbar__field">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input id="searchInput" type="search" placeholder="Cari tools, contoh watermark" aria-label="Cari tools" autocomplete="off" enterkeyhint="search">
-          </div>
-          <button type="button" class="btn btn--ghost searchbar__filter" id="filterBtn" aria-expanded="false" aria-controls="filterPanel">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <span>Filter</span>
-            <span class="filter-badge" id="filterBadge" hidden></span>
-          </button>
-          <button type="submit" class="btn btn--gold searchbar__go" id="searchBtn">Cari</button>
-        </form>
-
-        <div class="filter-panel" id="filterPanel" hidden>
-          <p class="filter-panel__label">Pilih kategori</p>
-          <div class="chips" id="filterChips" role="group" aria-label="Kategori tools">
-            <button type="button" class="chip is-active" data-cat="Semua">Semua</button>
-            <button type="button" class="chip" data-cat="Umum">Umum</button>
-            <button type="button" class="chip" data-cat="Ukuran">Ukuran</button>
-            <button type="button" class="chip" data-cat="Potong">Potong</button>
-            <button type="button" class="chip" data-cat="Kompresi">Kompresi</button>
-            <button type="button" class="chip" data-cat="Watermark">Watermark</button>
-            <button type="button" class="chip" data-cat="Format">Format</button>
-            <button type="button" class="chip" data-cat="Marketplace">Marketplace</button>
-            <button type="button" class="chip" data-cat="Nama File">Nama File</button>
-            <button type="button" class="chip" data-cat="PDF">PDF</button>
-          </div>
-        </div>
-
-        <p class="search-status" id="searchStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="home__head">
-          <h2 class="home__title">Jelajahi Tools</h2>
-          <button type="button" class="link-btn" id="resetSearchBtn" hidden>Hapus pencarian</button>
-        </div>
-
-        <div class="menu-grid" id="menuGrid">
-          <button type="button" class="menu-card" data-tool="massal" data-cat="Umum" data-search="Proses Foto Massal area kerja resize kompres watermark format nama file zip ukuran preset shopee tokopedia tiktok shop whatsapp instagram crop bingkai kualitas jpg png webp unduh">
-            <span class="menu-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4" stroke="currentColor" stroke-width="1.9"/><rect x="7" y="7" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.9"/><path d="M10.5 17h6.5M17 10.5V17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <nav class="app-cards" aria-label="Aplikasi Fostetik">
+          <a class="app-card" href="/compress-format" data-link>
+            <span class="app-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5V9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15M15 20h3.5a1.5 1.5 0 0 0 1.5-1.5V15M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <span class="menu-card__name">Proses Foto Massal</span>
-          </button>
-
-          <button type="button" class="menu-card" data-tool="rename" data-cat="Nama File" data-search="Batch Image Renamer ganti nama file rename prefix suffix nomor awal digit urutkan drag drop zip pdf">
-            <span class="menu-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 6.5l3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="app-card__body">
+              <span class="app-card__name">Kompresi &amp; Ubah Format Foto</span>
+              <span class="app-card__desc">Perkecil ukuran file atau ganti format JPG/WebP/PNG</span>
             </span>
-            <span class="menu-card__name">Batch Image Renamer</span>
-          </button>
+            <span class="app-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5 15.5 12 9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
 
-          <button type="button" class="menu-card" data-tool="pdf" data-cat="PDF" data-search="Foto ke PDF gabung foto dokumen pdf satu file halaman">
-            <span class="menu-card__icon" aria-hidden="true">
+          <a class="app-card" href="/resize-crop" data-link>
+            <span class="app-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v13.5A1.5 1.5 0 0 0 8.5 18H21M3 7h13.5A1.5 1.5 0 0 1 18 8.5V21" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="app-card__body">
+              <span class="app-card__name">Resize &amp; Crop Foto</span>
+              <span class="app-card__desc">Ubah ukuran dan potong foto buat marketplace</span>
+            </span>
+            <span class="app-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5 15.5 12 9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+
+          <a class="app-card" href="/watermark" data-link>
+            <span class="app-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2M5 13h14M6.5 13v1.6a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V13M4.5 19.8h15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="app-card__body">
+              <span class="app-card__name">Watermark Custom</span>
+              <span class="app-card__desc">Kasih tulisan atau logo kamu di foto</span>
+            </span>
+            <span class="app-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5 15.5 12 9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+
+          <a class="app-card" href="/pdf-converter" data-link>
+            <span class="app-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h6.8L18 7.7V19.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM13.8 3.5v4.2H18M9 12.5h6M9 16h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <span class="menu-card__name">Foto ke PDF</span>
-          </button>
-        </div>
+            <span class="app-card__body">
+              <span class="app-card__name">Convert Foto ke PDF</span>
+              <span class="app-card__desc">Ubah foto jadi file PDF</span>
+            </span>
+            <span class="app-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5 15.5 12 9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
 
-        <div class="shortcut-panel" id="shortcutPanel">
-          <p class="shortcut-panel__label">Jalan pintas pengaturan</p>
-          <div class="shortcuts" id="shortcutList">
-            <button type="button" class="shortcut" data-tool="massal" data-target="size" data-cat="Ukuran" data-search="Resize ukuran foto preset shopee tokopedia tiktok shop whatsapp instagram custom">
-              <span class="shortcut__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5V9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15M15 20h3.5a1.5 1.5 0 0 0 1.5-1.5V15M9 9h6v6H9z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span>Resize</span>
-            </button>
-            <button type="button" class="shortcut" data-tool="massal" data-target="quality" data-cat="Kompresi" data-search="Compress kompres kecilkan ukuran file kualitas ringan hemat">
-              <span class="shortcut__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M15 4v3.5A1.5 1.5 0 0 0 16.5 9H20M9 20v-3.5A1.5 1.5 0 0 0 7.5 15H4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span>Compress</span>
-            </button>
-            <button type="button" class="shortcut" data-tool="massal" data-target="watermark" data-cat="Watermark" data-search="Watermark teks logo cap toko posisi ukuran transparansi">
-              <span class="shortcut__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2M5 13h14M6.5 13v1.6a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V13M4.5 19.8h15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span>Watermark</span>
-            </button>
-            <button type="button" class="shortcut" data-tool="massal" data-target="format" data-cat="Format" data-search="Konversi format jpg png webp ubah tipe file gambar">
-              <span class="shortcut__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L20 9.3M20 4.5v4.8h-4.8M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4 14.7M4 19.5v-4.8h4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span>Konversi</span>
-            </button>
-            <button type="button" class="shortcut" data-tool="massal" data-target="fit" data-cat="Potong" data-search="Crop potong bingkai muat utuh rasio pas">
-              <span class="shortcut__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3v13.5A1.5 1.5 0 0 0 8.5 18H21M3 7h13.5A1.5 1.5 0 0 1 18 8.5V21" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span>Crop</span>
-            </button>
-            <button type="button" class="shortcut" data-tool="massal" data-target="preset" data-cat="Marketplace" data-search="Preset Marketplace shopee tokopedia tiktok shop whatsapp instagram ukuran siap jual">
-              <span class="shortcut__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5 6 4h12l2 5.5M4 9.5v9A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-9M4 9.5a2.66 2.66 0 0 0 5.33 0 2.66 2.66 0 0 0 5.34 0 2.66 2.66 0 0 0 5.33 0M9.5 20v-5h5v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span>Preset Marketplace</span>
-            </button>
-          </div>
-        </div>
+          <a class="app-card" href="/renamer" data-link>
+            <span class="app-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 6.5l3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="app-card__body">
+              <span class="app-card__name">Batch Renamer</span>
+              <span class="app-card__desc">Ganti nama banyak foto sekaligus jadi rapi berurutan</span>
+            </span>
+            <span class="app-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5 15.5 12 9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+        </nav>
 
-        <div class="menu-empty" id="menuEmpty" hidden>
-          <strong>Tools tidak ditemukan</strong>
-          <span>Coba kata lain atau hapus filter kategori.</span>
-          <button type="button" class="btn btn--gold btn--sm" id="menuEmptyReset">Tampilkan Semua Tools</button>
-        </div>
+        <section class="pro-cta" aria-label="Upgrade Pro">
+          <p class="pro-cta__label">Upgrade Pro</p>
+          <p class="pro-cta__text">100 foto sekali jalan, jatah 2.000 foto sebulan. Rp6.000 saja.</p>
+          <a class="btn btn--gold" href="/upgrade-pro" data-link>Lihat Pro</a>
+        </section>
       </div>
     </section>
 
-    <section class="tools" id="alat" hidden aria-label="Area kerja">
+    <!-- ===== Kompresi & Ubah Format Foto ===== -->
+    <section class="page app-page" data-page="compress" id="cmpPage" hidden aria-label="Kompresi & Ubah Format Foto">
       <div class="container">
-        <div class="tools__bar">
-          <button type="button" class="btn btn--ghost btn--sm tools__back" id="backBtn">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Menu
-          </button>
-          <div class="tools__titles">
-            <p class="section-label" id="toolLabel">Area Kerja</p>
-            <h2 id="toolTitle">Proses Foto Massal</h2>
-          </div>
+        <div class="app-head">
+          <a class="back-link" href="/" data-link>← Beranda</a>
+          <h1>Kompresi &amp; Ubah Format Foto</h1>
+          <p class="app-sub">Perkecil ukuran file atau ganti format JPG, WebP, atau PNG. Ukuran foto tidak diperbesar.</p>
+          <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
         </div>
-        <p class="tools__sub" id="toolDesc">Tambahkan foto, atur ukuran, kualitas, format, nama file, dan watermark, lalu klik Proses Semua Foto. Hasil siap diunduh satu per satu atau sebagai ZIP.</p>
-
+        <ol class="steps" aria-label="Langkah pakai">
+          <li data-step="1" class="is-active" aria-current="step">Upload</li>
+          <li data-step="2">Atur</li>
+          <li data-step="3">Download</li>
+        </ol>
         <div class="workspace">
           <section class="photos-area" aria-label="Daftar foto">
-            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Tambah foto. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
+            <div class="dropzone" id="cmpDropzone" role="button" tabindex="0" aria-label="Upload foto. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
               <svg class="dropzone__icon" viewBox="0 0 56 56" fill="none" aria-hidden="true">
                 <rect x="7" y="11" width="34" height="30" rx="3" stroke="currentColor" stroke-width="2.6"/>
                 <path d="M7 34l9.5-9.5 7.5 7.5 5-5 12 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -219,199 +197,387 @@
                 <circle cx="43" cy="40" r="10.5" fill="#FAF6EF" stroke="currentColor" stroke-width="2.6"/>
                 <path d="M43 35.5v9M38.5 40h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
               </svg>
-              <p class="dropzone__title">Tarik &amp; lepas foto ke sini</p>
-              <p class="dropzone__sub">atau pilih dari perangkat Anda. Bisa banyak foto sekaligus, format JPG, PNG, atau WebP.</p>
-              <button type="button" class="btn btn--gold" id="pickBtn">Pilih Foto</button>
-              <input type="file" id="fileInput" accept="image/*" multiple hidden>
+              <p class="dropzone__title">Upload foto ke sini</p>
+              <p class="dropzone__sub">Tarik &amp; lepas foto, atau pilih dari perangkat. Format JPG, PNG, atau WebP. Maksimal 20 foto sekali proses.</p>
+              <button type="button" class="btn btn--gold" id="cmpPickBtn">Upload Foto</button>
+              <input type="file" id="cmpInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
             </div>
-
+            <div class="app-notice" id="cmpNotice" role="alert" hidden>
+              <span id="cmpNoticeText"></span>
+              <a class="btn btn--outline-gold btn--sm" id="cmpNoticeUpgrade" href="/upgrade-pro" data-link hidden>Upgrade Pro</a>
+            </div>
             <div class="photo-toolbar">
               <div class="photo-toolbar__info">
                 <span class="section-label">Daftar Foto</span>
-                <p class="summary" id="photoSummary">Belum ada foto</p>
+                <p class="summary" id="cmpSummary">Belum ada foto</p>
               </div>
-              <button type="button" class="btn btn--ghost-danger btn--sm" id="clearBtn" disabled>Kosongkan Semua</button>
+              <button type="button" class="btn btn--ghost-danger btn--sm" id="cmpClearBtn" disabled>Kosongkan Semua</button>
             </div>
-
-            <div class="photo-grid" id="photoGrid" aria-live="off"></div>
+            <div class="photo-grid" id="cmpGrid" aria-live="off"></div>
           </section>
-
-          <aside class="panel settings" id="settings" aria-label="Pengaturan proses">
+          <aside class="panel settings" id="cmpSettings" aria-label="Pengaturan kompresi">
             <div class="panel__head">
-              <p class="panel__label">Pengaturan</p>
-              <h3 class="panel__title">Atur hasil foto</h3>
+              <p class="panel__label">Atur</p>
+              <h2 class="panel__title">Atur hasil</h2>
             </div>
-
-            <fieldset class="settings__fieldset" id="settingsFieldset">
-              <div class="field" id="sizeField">
-                <label class="field__label" for="preset">Ukuran foto</label>
-                <div class="select-wrap">
-                  <select id="preset" class="input">
-                    <option value="original" selected>Ukuran asli (tidak diubah)</option>
-                    <option value="shopee">Shopee · 1:1 · 1024 × 1024</option>
-                    <option value="tokopedia">Tokopedia · 1:1 · 1000 × 1000</option>
-                    <option value="tiktok">TikTok Shop · 1:1 · 1080 × 1080</option>
-                    <option value="whatsapp">WhatsApp (Status) · 9:16 · 1080 × 1920</option>
-                    <option value="instagram">Instagram · 4:5 · 1080 × 1350</option>
-                    <option value="custom">Ukuran custom</option>
-                  </select>
-                </div>
-                <div class="field__row" id="customSizeRow" hidden>
-                  <div class="field">
-                    <label class="field__label" for="customWidth">Lebar (px)</label>
-                    <input id="customWidth" class="input" type="number" min="16" max="8000" step="1" value="1024" inputmode="numeric">
-                  </div>
-                  <div class="field">
-                    <label class="field__label" for="customHeight">Tinggi (px)</label>
-                    <input id="customHeight" class="input" type="number" min="16" max="8000" step="1" value="1024" inputmode="numeric">
-                  </div>
-                </div>
-                <div class="field" id="fitField">
-                  <label class="field__label" for="fit">Penyesuaian bingkai</label>
-                  <div class="select-wrap">
-                    <select id="fit" class="input">
-                      <option value="cover" selected>Potong rapi mengisi bingkai</option>
-                      <option value="contain">Muat utuh tanpa dipotong</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="field" id="formatField">
-                <span class="field__label" id="formatLabel">Format hasil</span>
-                <div class="segmented" role="radiogroup" aria-labelledby="formatLabel">
-                  <label><input type="radio" name="format" value="jpg" checked><span>JPG</span></label>
-                  <label><input type="radio" name="format" value="png"><span>PNG</span></label>
-                  <label><input type="radio" name="format" value="webp"><span>WebP</span></label>
-                </div>
-              </div>
-
-              <div class="field" id="qualityField">
+            <fieldset class="settings__fieldset" id="cmpFieldset">
+              <div class="field">
                 <div class="field__top">
-                  <label class="field__label" for="quality">Kualitas foto</label>
-                  <output class="field__value" id="qualityValue" for="quality">85%</output>
+                  <label class="field__label" for="cmpQuality">Kualitas</label>
+                  <output class="field__value" id="cmpQualityValue" for="cmpQuality">85%</output>
                 </div>
-                <input type="range" id="quality" class="range" min="10" max="100" step="1" value="85">
-                <p class="field__hint" id="qualityHint">Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.</p>
+                <div class="field__row">
+                  <input type="range" id="cmpQuality" class="range" min="30" max="85" step="1" value="85" aria-label="Kualitas foto">
+                  <input type="number" id="cmpQualityNum" class="input input--num" min="30" max="85" step="1" value="85" inputmode="numeric" aria-label="Angka kualitas">
+                </div>
+                <p class="field__hint" id="cmpQualityHint">Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.</p>
               </div>
-
-              <div class="field" id="nameField">
-                <label class="field__label" for="pattern">Pola nama file</label>
-                <input id="pattern" class="input" type="text" value="produk-{nomor}" maxlength="80" autocomplete="off" spellcheck="false">
-                <p class="field__hint">Pakai <code>{nomor}</code> untuk nomor urut otomatis dan <code>{nama}</code> untuk nama file asli.</p>
-                <p class="field__preview">Contoh: <strong id="namePreview">produk-001.jpg</strong></p>
+              <div class="field">
+                <span class="field__label" id="cmpFormatLabel">Format hasil</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="cmpFormatLabel">
+                  <label><input type="radio" name="cmpFormat" value="jpg" checked><span>JPG</span></label>
+                  <label><input type="radio" name="cmpFormat" value="webp"><span>WebP</span></label>
+                  <label><input type="radio" name="cmpFormat" value="png"><span>PNG</span></label>
+                </div>
               </div>
-
-              <div class="field" id="wmField">
-                <span class="field__label">Watermark</span>
-
-                <label class="check"><input type="checkbox" id="wmTextOn"><span>Watermark teks</span></label>
-                <div class="field__sub" id="wmTextFields" hidden>
-                  <input id="wmText" class="input" type="text" maxlength="60" placeholder="Contoh: Toko Andini" autocomplete="off" disabled>
-                  <label class="color-field" for="wmColor">
-                    <span>Warna teks</span>
-                    <input type="color" id="wmColor" value="#FFFFFF">
-                  </label>
+              <div class="field">
+                <span class="field__label" id="cmpPackageLabel">Kemasan hasil</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="cmpPackageLabel">
+                  <label><input type="radio" name="cmpPackage" value="zip" checked><span>ZIP</span></label>
+                  <label><input type="radio" name="cmpPackage" value="files"><span>File satuan</span></label>
                 </div>
-
-                <label class="check"><input type="checkbox" id="wmLogoOn"><span>Watermark logo</span></label>
-                <div class="field__sub" id="wmLogoFields" hidden>
-                  <div class="logo-picker">
-                    <button type="button" class="btn btn--ghost btn--sm" id="wmLogoBtn">Pilih Logo</button>
-                    <div class="logo-picker__preview" id="wmLogoPreview" hidden>
-                      <img alt="Pratinjau logo watermark">
-                      <span></span>
-                    </div>
-                  </div>
-                  <input type="file" id="wmLogoInput" accept="image/*" hidden>
-                  <p class="field__hint">Gunakan logo PNG transparan agar hasil rapi.</p>
-                </div>
-
-                <div class="field__sub wm-options" id="wmOptions" hidden>
-                  <div class="field">
-                    <span class="field__label" id="wmPosLabel">Posisi watermark</span>
-                    <div class="pos-grid" role="radiogroup" aria-labelledby="wmPosLabel">
-                      <label title="Kiri atas"><input type="radio" name="wmPos" value="tl" aria-label="Kiri atas"><span aria-hidden="true"></span></label>
-                      <label title="Tengah atas"><input type="radio" name="wmPos" value="tc" aria-label="Tengah atas"><span aria-hidden="true"></span></label>
-                      <label title="Kanan atas"><input type="radio" name="wmPos" value="tr" aria-label="Kanan atas"><span aria-hidden="true"></span></label>
-                      <label title="Kiri tengah"><input type="radio" name="wmPos" value="ml" aria-label="Kiri tengah"><span aria-hidden="true"></span></label>
-                      <label title="Tengah"><input type="radio" name="wmPos" value="mc" aria-label="Tengah"><span aria-hidden="true"></span></label>
-                      <label title="Kanan tengah"><input type="radio" name="wmPos" value="mr" aria-label="Kanan tengah"><span aria-hidden="true"></span></label>
-                      <label title="Kiri bawah"><input type="radio" name="wmPos" value="bl" aria-label="Kiri bawah"><span aria-hidden="true"></span></label>
-                      <label title="Tengah bawah"><input type="radio" name="wmPos" value="bc" aria-label="Tengah bawah"><span aria-hidden="true"></span></label>
-                      <label title="Kanan bawah"><input type="radio" name="wmPos" value="br" aria-label="Kanan bawah" checked><span aria-hidden="true"></span></label>
-                    </div>
-                  </div>
-                  <div class="field">
-                    <div class="field__top">
-                      <label class="field__label" for="wmSize">Ukuran watermark</label>
-                      <output class="field__value" id="wmSizeValue" for="wmSize">8%</output>
-                    </div>
-                    <input type="range" id="wmSize" class="range" min="3" max="30" step="1" value="8">
-                  </div>
-                  <div class="field">
-                    <div class="field__top">
-                      <label class="field__label" for="wmOpacity">Transparansi</label>
-                      <output class="field__value" id="wmOpacityValue" for="wmOpacity">70%</output>
-                    </div>
-                    <input type="range" id="wmOpacity" class="range" min="10" max="100" step="5" value="70">
-                  </div>
-                </div>
+                <p class="field__hint">ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.</p>
               </div>
             </fieldset>
-
             <div class="privacy-note">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/>
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                <circle cx="12" cy="15.5" r="1.4" fill="currentColor"/>
-              </svg>
-              <p><strong>Foto tetap di perangkat Anda.</strong> Semua proses berjalan di browser. Tidak ada foto yang dikirim ke server.</p>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+              <p><strong>Foto kamu tidak disimpan di database kami.</strong> Semua proses berjalan langsung di HP kamu.</p>
             </div>
           </aside>
-
-          <div class="action-panel" id="actionPanel">
-            <div class="action-panel__row">
-              <button type="button" class="btn btn--gold btn--lg" id="processBtn" disabled>Proses Semua Foto</button>
-              <button type="button" class="btn btn--burgundy btn--lg" id="zipBtn" disabled>Download Semua (ZIP)</button>
-            </div>
-            <div class="progress" id="progress" hidden>
-              <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="progressFill"></span></div>
-              <p class="progress__text" id="progressText" role="status" aria-live="polite"></p>
-            </div>
-            <p class="action-panel__hint" id="actionHint">Tambahkan foto untuk mulai.</p>
+        </div>
+        <div class="action-bar">
+          <div class="action-bar__row">
+            <button type="button" class="btn btn--gold btn--lg" id="cmpProcessBtn" disabled>Proses Sekarang</button>
+            <button type="button" class="btn btn--burgundy btn--lg" id="cmpDownloadBtn" disabled>Download Hasil</button>
           </div>
+          <div class="progress" id="cmpProgress" hidden>
+            <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="cmpProgressFill"></span></div>
+            <p class="progress__text" id="cmpProgressText" role="status" aria-live="polite"></p>
+          </div>
+          <p class="action-bar__hint" id="cmpHint">Tambahkan foto untuk mulai.</p>
         </div>
       </div>
     </section>
 
-    <section class="tools" id="alatPdf" hidden aria-label="Area kerja Foto ke PDF">
+    <!-- ===== Resize & Crop Foto ===== -->
+    <section class="page app-page" data-page="resize" id="rszPage" hidden aria-label="Resize & Crop Foto">
       <div class="container">
-        <div class="tools__bar">
-          <button type="button" class="btn btn--ghost btn--sm tools__back" id="pdfBackBtn">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Menu
-          </button>
-          <div class="tools__titles">
-            <p class="section-label">Area Kerja</p>
-            <h2>Foto ke PDF</h2>
-          </div>
+        <div class="app-head">
+          <a class="back-link" href="/" data-link>← Beranda</a>
+          <h1>Resize &amp; Crop Foto</h1>
+          <p class="app-sub">Ubah ukuran dan potong foto buat marketplace. Format hasil mengikuti format asli foto.</p>
+          <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
         </div>
-        <p class="tools__sub">Gabungkan beberapa foto menjadi satu dokumen PDF. Satu foto menjadi satu halaman, urut sesuai daftar di bawah.</p>
+        <ol class="steps" aria-label="Langkah pakai">
+          <li data-step="1" class="is-active" aria-current="step">Upload</li>
+          <li data-step="2">Atur</li>
+          <li data-step="3">Download</li>
+        </ol>
+        <div class="workspace">
+          <section class="photos-area" aria-label="Daftar foto">
+            <div class="dropzone" id="rszDropzone" role="button" tabindex="0" aria-label="Upload foto. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
+              <svg class="dropzone__icon" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <rect x="7" y="11" width="34" height="30" rx="3" stroke="currentColor" stroke-width="2.6"/>
+                <path d="M7 34l9.5-9.5 7.5 7.5 5-5 12 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="30.5" cy="20.5" r="2.6" fill="currentColor"/>
+                <circle cx="43" cy="40" r="10.5" fill="#FAF6EF" stroke="currentColor" stroke-width="2.6"/>
+                <path d="M43 35.5v9M38.5 40h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+              <p class="dropzone__title">Upload foto ke sini</p>
+              <p class="dropzone__sub">Tarik &amp; lepas foto, atau pilih dari perangkat. Format JPG, PNG, atau WebP. Maksimal 20 foto sekali proses.</p>
+              <button type="button" class="btn btn--gold" id="rszPickBtn">Upload Foto</button>
+              <input type="file" id="rszInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            </div>
+            <div class="app-notice" id="rszNotice" role="alert" hidden>
+              <span id="rszNoticeText"></span>
+              <a class="btn btn--outline-gold btn--sm" id="rszNoticeUpgrade" href="/upgrade-pro" data-link hidden>Upgrade Pro</a>
+            </div>
+            <div class="photo-toolbar">
+              <div class="photo-toolbar__info">
+                <span class="section-label">Daftar Foto</span>
+                <p class="summary" id="rszSummary">Belum ada foto</p>
+              </div>
+              <button type="button" class="btn btn--ghost-danger btn--sm" id="rszClearBtn" disabled>Kosongkan Semua</button>
+            </div>
+            <div class="photo-grid" id="rszGrid" aria-live="off"></div>
+          </section>
+          <aside class="panel settings" id="rszSettings" aria-label="Pengaturan ukuran dan crop">
+            <div class="panel__head">
+              <p class="panel__label">Atur</p>
+              <h2 class="panel__title">Atur ukuran &amp; crop</h2>
+            </div>
+            <fieldset class="settings__fieldset" id="rszFieldset">
+              <div class="field">
+                <label class="field__label" for="rszPreset">Ukuran hasil</label>
+                <div class="select-wrap">
+                  <select id="rszPreset" class="input">
+                    <option value="original" selected>Ukuran asli foto</option>
+                    <option value="square">Persegi 1:1 · 1080 × 1080</option>
+                    <option value="shopee">Shopee · 1:1 · 1024 × 1024</option>
+                    <option value="tokopedia">Tokopedia · 1:1 · 1000 × 1000</option>
+                    <option value="tiktok">TikTok Shop · 1:1 · 1080 × 1080</option>
+                    <option value="whatsapp">WhatsApp Status · 9:16 · 1080 × 1920</option>
+                    <option value="instagram">Instagram · 4:5 · 1080 × 1350</option>
+                    <option value="custom">Ukuran custom</option>
+                  </select>
+                </div>
+                <div class="field__row" id="rszCustomRow" hidden>
+                  <div class="field">
+                    <label class="field__label" for="rszWidth">Lebar (px)</label>
+                    <input id="rszWidth" class="input" type="number" min="16" max="8000" step="1" value="1080" inputmode="numeric">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="rszHeight">Tinggi (px)</label>
+                    <input id="rszHeight" class="input" type="number" min="16" max="8000" step="1" value="1080" inputmode="numeric">
+                  </div>
+                </div>
+                <p class="field__hint" id="rszPresetHint">Isi ukuran lebih besar dari foto asli bila ingin memperbesar foto.</p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="rszRatio">Rasio crop</label>
+                <div class="select-wrap">
+                  <select id="rszRatio" class="input">
+                    <option value="free" selected>Bebas</option>
+                    <option value="1:1">1:1 (persegi)</option>
+                    <option value="4:5">4:5 (portrait)</option>
+                    <option value="16:9">16:9 (lanskap)</option>
+                  </select>
+                </div>
+                <p class="field__hint">Potongan diambil dari tengah foto. Bila ukuran hasil juga dipilih, foto mengisi bingkai tanpa gepeng.</p>
+              </div>
+              <div class="field">
+                <span class="field__label" id="rszPackageLabel">Kemasan hasil</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="rszPackageLabel">
+                  <label><input type="radio" name="rszPackage" value="zip" checked><span>ZIP</span></label>
+                  <label><input type="radio" name="rszPackage" value="files"><span>File satuan</span></label>
+                </div>
+                <p class="field__hint">ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.</p>
+              </div>
+            </fieldset>
+            <div class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+              <p><strong>Foto kamu tidak disimpan di database kami.</strong> Semua proses berjalan langsung di HP kamu.</p>
+            </div>
+          </aside>
+        </div>
+        <div class="action-bar">
+          <div class="action-bar__row">
+            <button type="button" class="btn btn--gold btn--lg" id="rszProcessBtn" disabled>Proses Sekarang</button>
+            <button type="button" class="btn btn--burgundy btn--lg" id="rszDownloadBtn" disabled>Download Hasil</button>
+          </div>
+          <div class="progress" id="rszProgress" hidden>
+            <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="rszProgressFill"></span></div>
+            <p class="progress__text" id="rszProgressText" role="status" aria-live="polite"></p>
+          </div>
+          <p class="action-bar__hint" id="rszHint">Tambahkan foto untuk mulai.</p>
+        </div>
+      </div>
+    </section>
 
-        <div class="pdf-workspace">
-          <section class="photos-area" aria-label="Daftar foto untuk PDF">
-            <div class="dropzone" id="pdfDropzone" role="button" tabindex="0" aria-label="Tambah foto untuk PDF. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
+    <!-- ===== Watermark Custom ===== -->
+    <section class="page app-page" data-page="watermark" id="watPage" hidden aria-label="Watermark Custom">
+      <div class="container">
+        <div class="app-head">
+          <a class="back-link" href="/" data-link>← Beranda</a>
+          <h1>Watermark Custom</h1>
+          <p class="app-sub">Kasih tulisan atau logo kamu di foto. Format hasil mengikuti format asli foto.</p>
+          <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+        </div>
+        <ol class="steps" aria-label="Langkah pakai">
+          <li data-step="1" class="is-active" aria-current="step">Upload</li>
+          <li data-step="2">Atur</li>
+          <li data-step="3">Download</li>
+        </ol>
+        <div class="workspace">
+          <section class="photos-area" aria-label="Daftar foto">
+            <div class="dropzone" id="watDropzone" role="button" tabindex="0" aria-label="Upload foto. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
+              <svg class="dropzone__icon" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <rect x="7" y="11" width="34" height="30" rx="3" stroke="currentColor" stroke-width="2.6"/>
+                <path d="M7 34l9.5-9.5 7.5 7.5 5-5 12 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="30.5" cy="20.5" r="2.6" fill="currentColor"/>
+                <circle cx="43" cy="40" r="10.5" fill="#FAF6EF" stroke="currentColor" stroke-width="2.6"/>
+                <path d="M43 35.5v9M38.5 40h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+              <p class="dropzone__title">Upload foto ke sini</p>
+              <p class="dropzone__sub">Tarik &amp; lepas foto, atau pilih dari perangkat. Format JPG, PNG, atau WebP. Maksimal 20 foto sekali proses.</p>
+              <button type="button" class="btn btn--gold" id="watPickBtn">Upload Foto</button>
+              <input type="file" id="watInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            </div>
+            <div class="app-notice" id="watNotice" role="alert" hidden>
+              <span id="watNoticeText"></span>
+              <a class="btn btn--outline-gold btn--sm" id="watNoticeUpgrade" href="/upgrade-pro" data-link hidden>Upgrade Pro</a>
+            </div>
+            <div class="photo-toolbar">
+              <div class="photo-toolbar__info">
+                <span class="section-label">Daftar Foto</span>
+                <p class="summary" id="watSummary">Belum ada foto</p>
+              </div>
+              <button type="button" class="btn btn--ghost-danger btn--sm" id="watClearBtn" disabled>Kosongkan Semua</button>
+            </div>
+            <div class="photo-grid" id="watGrid" aria-live="off"></div>
+          </section>
+          <aside class="panel settings" id="watSettings" aria-label="Pengaturan watermark">
+            <div class="panel__head">
+              <p class="panel__label">Atur</p>
+              <h2 class="panel__title">Atur watermark</h2>
+            </div>
+            <fieldset class="settings__fieldset" id="watFieldset">
+              <div class="field">
+                <label class="check"><input type="checkbox" id="watTextOn" checked><span>Watermark tulisan</span></label>
+                <div class="field__sub" id="watTextFields">
+                  <label class="field__label" for="watText">Isi teks</label>
+                  <input id="watText" class="input" type="text" maxlength="60" value="Toko Kamu" autocomplete="off" spellcheck="false">
+                  <label class="color-field" for="watColor">
+                    <span>Warna teks</span>
+                    <input type="color" id="watColor" value="#FFFFFF">
+                  </label>
+                </div>
+                <div class="field__sub wm-options" id="watTextOptions">
+                  <div class="field">
+                    <span class="field__label" id="watTextPosLabel">Posisi tulisan</span>
+                    <div class="pos-grid" role="radiogroup" aria-labelledby="watTextPosLabel">
+                      <label title="Kiri atas"><input type="radio" name="watTextPos" value="tl" aria-label="Kiri atas"><span aria-hidden="true"></span></label>
+                      <label title="Tengah atas"><input type="radio" name="watTextPos" value="tc" aria-label="Tengah atas"><span aria-hidden="true"></span></label>
+                      <label title="Kanan atas"><input type="radio" name="watTextPos" value="tr" aria-label="Kanan atas"><span aria-hidden="true"></span></label>
+                      <label title="Kiri tengah"><input type="radio" name="watTextPos" value="ml" aria-label="Kiri tengah"><span aria-hidden="true"></span></label>
+                      <label title="Tengah"><input type="radio" name="watTextPos" value="mc" aria-label="Tengah"><span aria-hidden="true"></span></label>
+                      <label title="Kanan tengah"><input type="radio" name="watTextPos" value="mr" aria-label="Kanan tengah"><span aria-hidden="true"></span></label>
+                      <label title="Kiri bawah"><input type="radio" name="watTextPos" value="bl" aria-label="Kiri bawah"><span aria-hidden="true"></span></label>
+                      <label title="Tengah bawah"><input type="radio" name="watTextPos" value="bc" aria-label="Tengah bawah"><span aria-hidden="true"></span></label>
+                      <label title="Kanan bawah"><input type="radio" name="watTextPos" value="br" aria-label="Kanan bawah" checked><span aria-hidden="true"></span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field__top">
+                      <label class="field__label" for="watTextSize">Ukuran tulisan</label>
+                      <output class="field__value" id="watTextSizeValue" for="watTextSize">8%</output>
+                    </div>
+                    <input type="range" id="watTextSize" class="range" min="3" max="30" step="1" value="8">
+                  </div>
+                  <div class="field">
+                    <div class="field__top">
+                      <label class="field__label" for="watTextOpacity">Transparansi tulisan</label>
+                      <output class="field__value" id="watTextOpacityValue" for="watTextOpacity">70%</output>
+                    </div>
+                    <input type="range" id="watTextOpacity" class="range" min="10" max="100" step="5" value="70">
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="check"><input type="checkbox" id="watLogoOn"><span>Watermark logo</span></label>
+                <div class="field__sub" id="watLogoFields" hidden>
+                  <div class="logo-picker">
+                    <button type="button" class="btn btn--ghost btn--sm" id="watLogoBtn">Upload Logo</button>
+                    <div class="logo-picker__preview" id="watLogoPreview" hidden>
+                      <img alt="Pratinjau logo watermark">
+                      <span></span>
+                    </div>
+                  </div>
+                  <input type="file" id="watLogoInput" accept="image/jpeg,image/png,image/webp" hidden>
+                  <p class="field__hint">Gunakan logo PNG transparan agar hasil rapi.</p>
+                </div>
+                <div class="field__sub wm-options" id="watLogoOptions" hidden>
+                  <div class="field">
+                    <span class="field__label" id="watLogoPosLabel">Posisi logo</span>
+                    <div class="pos-grid" role="radiogroup" aria-labelledby="watLogoPosLabel">
+                      <label title="Kiri atas"><input type="radio" name="watLogoPos" value="tl" aria-label="Kiri atas"><span aria-hidden="true"></span></label>
+                      <label title="Tengah atas"><input type="radio" name="watLogoPos" value="tc" aria-label="Tengah atas"><span aria-hidden="true"></span></label>
+                      <label title="Kanan atas"><input type="radio" name="watLogoPos" value="tr" aria-label="Kanan atas"><span aria-hidden="true"></span></label>
+                      <label title="Kiri tengah"><input type="radio" name="watLogoPos" value="ml" aria-label="Kiri tengah"><span aria-hidden="true"></span></label>
+                      <label title="Tengah"><input type="radio" name="watLogoPos" value="mc" aria-label="Tengah"><span aria-hidden="true"></span></label>
+                      <label title="Kanan tengah"><input type="radio" name="watLogoPos" value="mr" aria-label="Kanan tengah"><span aria-hidden="true"></span></label>
+                      <label title="Kiri bawah"><input type="radio" name="watLogoPos" value="bl" aria-label="Kiri bawah"><span aria-hidden="true"></span></label>
+                      <label title="Tengah bawah"><input type="radio" name="watLogoPos" value="bc" aria-label="Tengah bawah"><span aria-hidden="true"></span></label>
+                      <label title="Kanan bawah"><input type="radio" name="watLogoPos" value="br" aria-label="Kanan bawah" checked><span aria-hidden="true"></span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field__top">
+                      <label class="field__label" for="watLogoSize">Ukuran logo</label>
+                      <output class="field__value" id="watLogoSizeValue" for="watLogoSize">14%</output>
+                    </div>
+                    <input type="range" id="watLogoSize" class="range" min="5" max="40" step="1" value="14">
+                  </div>
+                  <div class="field">
+                    <div class="field__top">
+                      <label class="field__label" for="watLogoOpacity">Transparansi logo</label>
+                      <output class="field__value" id="watLogoOpacityValue" for="watLogoOpacity">80%</output>
+                    </div>
+                    <input type="range" id="watLogoOpacity" class="range" min="10" max="100" step="5" value="80">
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field__label" id="watPackageLabel">Kemasan hasil</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="watPackageLabel">
+                  <label><input type="radio" name="watPackage" value="zip" checked><span>ZIP</span></label>
+                  <label><input type="radio" name="watPackage" value="files"><span>File satuan</span></label>
+                </div>
+                <p class="field__hint">ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.</p>
+              </div>
+            </fieldset>
+            <div class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+              <p><strong>Foto kamu tidak disimpan di database kami.</strong> Semua proses berjalan langsung di HP kamu.</p>
+            </div>
+          </aside>
+        </div>
+        <div class="action-bar">
+          <div class="action-bar__row">
+            <button type="button" class="btn btn--gold btn--lg" id="watProcessBtn" disabled>Proses Sekarang</button>
+            <button type="button" class="btn btn--burgundy btn--lg" id="watDownloadBtn" disabled>Download Hasil</button>
+          </div>
+          <div class="progress" id="watProgress" hidden>
+            <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="watProgressFill"></span></div>
+            <p class="progress__text" id="watProgressText" role="status" aria-live="polite"></p>
+          </div>
+          <p class="action-bar__hint" id="watHint">Tambahkan foto untuk mulai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Convert Foto ke PDF ===== -->
+    <section class="page app-page" data-page="pdf" id="pdfPage" hidden aria-label="Convert Foto ke PDF">
+      <div class="container">
+        <div class="app-head">
+          <a class="back-link" href="/" data-link>← Beranda</a>
+          <h1>Convert Foto ke PDF</h1>
+          <p class="app-sub">Ubah foto jadi file PDF. Satu foto satu halaman A4, foto lebar otomatis lanskap. Urutan foto bisa diatur.</p>
+          <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
+        </div>
+        <ol class="steps" aria-label="Langkah pakai">
+          <li data-step="1" class="is-active" aria-current="step">Upload</li>
+          <li data-step="2">Atur</li>
+          <li data-step="3">Download</li>
+        </ol>
+        <div class="workspace">
+          <section class="photos-area" aria-label="Daftar foto PDF">
+            <div class="dropzone" id="pdfDropzone" role="button" tabindex="0" aria-label="Upload foto. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
               <svg class="dropzone__icon" viewBox="0 0 56 56" fill="none" aria-hidden="true">
                 <path d="M18 8h14l10 10v26a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
                 <path d="M32 8v10h10M21 28h14M21 34h10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <p class="dropzone__title">Tarik &amp; lepas foto ke sini</p>
-              <p class="dropzone__sub">atau pilih dari perangkat Anda. Bisa banyak foto sekaligus, format JPG, PNG, atau WebP.</p>
-              <button type="button" class="btn btn--gold" id="pdfPickBtn">Pilih Foto</button>
-              <input type="file" id="pdfInput" accept="image/*" multiple hidden>
+              <p class="dropzone__title">Upload foto ke sini</p>
+              <p class="dropzone__sub">Tarik &amp; lepas foto, atau pilih dari perangkat. Format JPG, PNG, atau WebP. Maksimal 20 foto sekali proses.</p>
+              <button type="button" class="btn btn--gold" id="pdfPickBtn">Upload Foto</button>
+              <input type="file" id="pdfInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
             </div>
-
+            <div class="app-notice" id="pdfNotice" role="alert" hidden>
+              <span id="pdfNoticeText"></span>
+              <a class="btn btn--outline-gold btn--sm" id="pdfNoticeUpgrade" href="/upgrade-pro" data-link hidden>Upgrade Pro</a>
+            </div>
             <div class="photo-toolbar">
               <div class="photo-toolbar__info">
                 <span class="section-label">Daftar Foto</span>
@@ -419,46 +585,64 @@
               </div>
               <button type="button" class="btn btn--ghost-danger btn--sm" id="pdfClearBtn" disabled>Kosongkan Semua</button>
             </div>
-
-            <ol class="pdf-list" id="pdfList"></ol>
+            <ol class="rn-list" id="pdfList"></ol>
           </section>
-
-          <div class="action-panel" id="pdfActionPanel">
-            <div class="action-panel__row">
-              <button type="button" class="btn btn--gold btn--lg" id="pdfBuildBtn" disabled>Buat PDF</button>
-              <button type="button" class="btn btn--burgundy btn--lg" id="pdfDownloadBtn" disabled>Unduh PDF</button>
+          <aside class="panel settings" id="pdfSettings" aria-label="Pengaturan PDF">
+            <div class="panel__head">
+              <p class="panel__label">Atur</p>
+              <h2 class="panel__title">Atur PDF</h2>
             </div>
-            <div class="progress" id="pdfProgress" hidden>
-              <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="pdfProgressFill"></span></div>
-              <p class="progress__text" id="pdfProgressText" role="status" aria-live="polite"></p>
+            <fieldset class="settings__fieldset" id="pdfFieldset">
+              <div class="field">
+                <span class="field__label" id="pdfPackageLabel">Kemasan hasil</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="pdfPackageLabel">
+                  <label><input type="radio" name="pdfPackage" value="zip" checked><span>ZIP</span></label>
+                  <label><input type="radio" name="pdfPackage" value="files"><span>File satuan</span></label>
+                </div>
+                <p class="field__hint">ZIP membungkus file PDF jadi satu file. File satuan langsung download file PDF-nya.</p>
+              </div>
+              <div class="field">
+                <span class="field__label">Urutan halaman</span>
+                <p class="field__hint">Geser pegangan, atau pakai tombol naik dan turun di tiap foto. Foto pertama jadi halaman 1.</p>
+              </div>
+            </fieldset>
+            <div class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+              <p><strong>Foto kamu tidak disimpan di database kami.</strong> Semua proses berjalan langsung di HP kamu.</p>
             </div>
-            <p class="action-panel__hint" id="pdfHint">Tambahkan foto untuk mulai.</p>
+          </aside>
+        </div>
+        <div class="action-bar">
+          <div class="action-bar__row">
+            <button type="button" class="btn btn--gold btn--lg" id="pdfProcessBtn" disabled>Buat PDF</button>
+            <button type="button" class="btn btn--burgundy btn--lg" id="pdfDownloadBtn" disabled>Download Hasil</button>
           </div>
+          <div class="progress" id="pdfProgress" hidden>
+            <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="pdfProgressFill"></span></div>
+            <p class="progress__text" id="pdfProgressText" role="status" aria-live="polite"></p>
+          </div>
+          <p class="action-bar__hint" id="pdfHint">Tambahkan foto untuk mulai.</p>
         </div>
       </div>
     </section>
 
-    <section class="tools" id="alatRename" hidden aria-label="Area kerja Batch Image Renamer">
+    <!-- ===== Batch Renamer ===== -->
+    <section class="page app-page" data-page="renamer" id="rnPage" hidden aria-label="Batch Renamer">
       <div class="container">
-        <div class="tools__bar">
-          <button type="button" class="btn btn--ghost btn--sm tools__back" id="rnBackBtn">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Menu
-          </button>
-          <div class="tools__titles">
-            <p class="section-label">Area Kerja</p>
-            <h2>Batch Image Renamer</h2>
-          </div>
+        <div class="app-head">
+          <a class="back-link" href="/" data-link>← Beranda</a>
+          <h1>Batch Renamer</h1>
+          <p class="app-sub">Ganti nama banyak foto sekaligus jadi rapi berurutan. Hanya ganti nama: format dan isi file tidak diubah.</p>
+          <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
         </div>
-        <p class="tools__sub">Ganti nama banyak gambar sekaligus tanpa memproses ulang gambarnya. Atur prefix, nomor, dan urutan, lalu ekspor sebagai ZIP, file satuan, atau PDF.</p>
-        <p class="local-badge">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-          Proses lokal, foto tidak diupload ke server.
-        </p>
-
+        <ol class="steps" aria-label="Langkah pakai">
+          <li data-step="1" class="is-active" aria-current="step">Upload</li>
+          <li data-step="2">Atur</li>
+          <li data-step="3">Download</li>
+        </ol>
         <div class="workspace">
-          <section class="photos-area" aria-label="Daftar gambar">
-            <div class="dropzone" id="rnDropzone" role="button" tabindex="0" aria-label="Tambah gambar. Tarik dan lepas file ke sini, atau tekan Enter untuk memilih file.">
+          <section class="photos-area" aria-label="Daftar foto">
+            <div class="dropzone" id="rnDropzone" role="button" tabindex="0" aria-label="Upload foto. Tarik dan lepas foto ke sini, atau tekan Enter untuk memilih file.">
               <svg class="dropzone__icon" viewBox="0 0 56 56" fill="none" aria-hidden="true">
                 <rect x="7" y="11" width="34" height="30" rx="3" stroke="currentColor" stroke-width="2.6"/>
                 <path d="M7 34l9.5-9.5 7.5 7.5 5-5 12 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -466,42 +650,40 @@
                 <circle cx="43" cy="40" r="10.5" fill="#FAF6EF" stroke="currentColor" stroke-width="2.6"/>
                 <path d="M43 35.5v9M38.5 40h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
               </svg>
-              <p class="dropzone__title">Tarik &amp; lepas gambar ke sini</p>
-              <p class="dropzone__sub">atau pilih dari perangkat. Bisa banyak file sekaligus, format JPG, JPEG, PNG, atau WebP.</p>
-              <button type="button" class="btn btn--gold" id="rnPickBtn">Pilih Gambar</button>
-              <input type="file" id="rnInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+              <p class="dropzone__title">Upload foto ke sini</p>
+              <p class="dropzone__sub">Tarik &amp; lepas foto, atau pilih dari perangkat. Format JPG, PNG, atau WebP. Maksimal 20 foto sekali proses.</p>
+              <button type="button" class="btn btn--gold" id="rnPickBtn">Upload Foto</button>
+              <input type="file" id="rnInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
             </div>
-
-            <p class="rn-notice" id="rnNotice" role="alert" hidden></p>
-
+            <div class="app-notice" id="rnNotice" role="alert" hidden>
+              <span id="rnNoticeText"></span>
+              <a class="btn btn--outline-gold btn--sm" id="rnNoticeUpgrade" href="/upgrade-pro" data-link hidden>Upgrade Pro</a>
+            </div>
             <div class="photo-toolbar">
               <div class="photo-toolbar__info">
-                <span class="section-label">Daftar Gambar</span>
-                <p class="summary" id="rnSummary">Belum ada gambar</p>
+                <span class="section-label">Daftar Foto</span>
+                <p class="summary" id="rnSummary">Belum ada foto</p>
               </div>
-              <button type="button" class="btn btn--ghost-danger btn--sm" id="rnClearBtn" disabled>Hapus semua</button>
+              <button type="button" class="btn btn--ghost-danger btn--sm" id="rnClearBtn" disabled>Hapus Semua</button>
             </div>
-
             <div class="rn-list-tools">
-              <label class="check rn-dnd-toggle"><input type="checkbox" id="rnDndOn" checked><span>Aktifkan drag &amp; drop</span></label>
+              <label class="check rn-dnd-toggle"><input type="checkbox" id="rnDndOn" checked><span>Aktifkan geser urutan</span></label>
               <div class="rn-sort">
                 <span class="rn-sort__label">Urutkan:</span>
                 <button type="button" class="btn btn--ghost btn--sm" id="rnSortName">Nama file lama</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="rnSortTime">Waktu file</button>
               </div>
             </div>
-
             <ol class="rn-list" id="rnList"></ol>
           </section>
-
-          <aside class="panel settings" id="rnSettings" aria-label="Pengaturan nama dan ekspor">
+          <aside class="panel settings" id="rnSettings" aria-label="Pengaturan nama dan kemasan">
             <div class="panel__head">
-              <p class="panel__label">Pengaturan</p>
-              <h3 class="panel__title">Nama &amp; ekspor</h3>
+              <p class="panel__label">Atur</p>
+              <h2 class="panel__title">Atur nama</h2>
             </div>
             <fieldset class="settings__fieldset" id="rnFieldset">
               <div class="field">
-                <label class="field__label" for="rnPrefix">Nama file / prefix</label>
+                <label class="field__label" for="rnPrefix">Prefix (awalan nama)</label>
                 <input id="rnPrefix" class="input" type="text" placeholder="sepatu-running-hitam-" maxlength="80" autocomplete="off" spellcheck="false">
               </div>
               <div class="field__row">
@@ -523,7 +705,7 @@
                 </div>
               </div>
               <div class="field">
-                <label class="field__label" for="rnSuffix">Suffix (opsional)</label>
+                <label class="field__label" for="rnSuffix">Suffix (akhiran, opsional)</label>
                 <input id="rnSuffix" class="input" type="text" placeholder="-depan" maxlength="60" autocomplete="off" spellcheck="false">
               </div>
               <div class="field">
@@ -531,76 +713,142 @@
                 <p class="field__hint">Huruf kecil semua, spasi jadi strip, karakter selain huruf, angka, dan strip dibuang, lalu strip berurutan digabung jadi satu.</p>
               </div>
               <div class="field">
-                <label class="field__label" for="rnFormat">Format ekspor</label>
-                <div class="select-wrap">
-                  <select id="rnFormat" class="input">
-                    <option value="original" selected>Asli (tanpa ubah)</option>
-                    <option value="jpg">JPG</option>
-                    <option value="webp">WebP</option>
-                    <option value="png">PNG</option>
-                    <option value="pdf">PDF</option>
-                  </select>
-                </div>
-                <p class="field__hint" id="rnFormatHint">Format Asli memakai file asli tanpa encode ulang, jadi kualitasnya utuh 100%.</p>
-              </div>
-              <div class="field" id="rnQualityField">
-                <div class="field__top">
-                  <label class="field__label" for="rnQuality">Kualitas</label>
-                  <output class="field__value" id="rnQualityValue" for="rnQuality">92%</output>
-                </div>
-                <input type="range" id="rnQuality" class="range" min="10" max="100" step="1" value="92">
-                <p class="field__hint">Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.</p>
-              </div>
-              <div class="field" id="rnPackageField">
-                <span class="field__label" id="rnPackageLabel">Kemasan</span>
+                <span class="field__label" id="rnPackageLabel">Kemasan hasil</span>
                 <div class="segmented" role="radiogroup" aria-labelledby="rnPackageLabel">
                   <label><input type="radio" name="rnPackage" value="zip" checked><span>ZIP</span></label>
                   <label><input type="radio" name="rnPackage" value="files"><span>File satuan</span></label>
                 </div>
-                <p class="field__hint" id="rnPackageHint">ZIP membungkus semua hasil jadi satu file. File satuan diunduh satu per satu.</p>
+                <p class="field__hint">ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu. Format dan isi file tetap sama seperti aslinya.</p>
               </div>
             </fieldset>
             <div class="privacy-note">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/>
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                <circle cx="12" cy="15.5" r="1.4" fill="currentColor"/>
-              </svg>
-              <p><strong>Proses lokal, foto tidak diupload ke server.</strong> Semua penggantian nama dan ekspor berjalan di browser Anda.</p>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+              <p><strong>Foto kamu tidak disimpan di database kami.</strong> Semua proses berjalan langsung di HP kamu.</p>
             </div>
           </aside>
-
-          <div class="action-panel" id="rnActionPanel">
-            <div class="action-panel__row">
-              <button type="button" class="btn btn--gold btn--lg" id="rnExportBtn" disabled>Ekspor Sekarang</button>
-              <button type="button" class="btn btn--burgundy btn--lg" id="rnDownloadBtn" disabled>Unduh Hasil</button>
-            </div>
-            <div class="progress" id="rnProgress" hidden>
-              <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="rnProgressFill"></span></div>
-              <p class="progress__text" id="rnProgressText" role="status" aria-live="polite"></p>
-            </div>
-            <p class="action-panel__hint" id="rnHint">Tambahkan gambar untuk mulai.</p>
-          </div>
         </div>
+        <div class="action-bar">
+          <div class="action-bar__row">
+            <button type="button" class="btn btn--gold btn--lg" id="rnProcessBtn" disabled>Proses &amp; Ganti Nama</button>
+            <button type="button" class="btn btn--burgundy btn--lg" id="rnDownloadBtn" disabled>Download Hasil</button>
+          </div>
+          <div class="progress" id="rnProgress" hidden>
+            <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="rnProgressFill"></span></div>
+            <p class="progress__text" id="rnProgressText" role="status" aria-live="polite"></p>
+          </div>
+          <p class="action-bar__hint" id="rnHint">Tambahkan foto untuk mulai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="page info-page" data-page="faq" hidden aria-label="FAQ">
+      <div class="container">
+        <a class="back-link" href="/" data-link>← Beranda</a>
+        <h1>FAQ</h1>
+        <p class="app-sub">Pertanyaan yang sering ditanya soal Fostetik.</p>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Fostetik ini gratis?</summary>
+            <div class="faq-answer"><p>Iya, gratis. Kamu bisa pakai semua aplikasi tanpa daftar dan tanpa bayar, dengan jatah 20 foto sekali proses dan 500 foto sebulan.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Foto saya disimpan di mana?</summary>
+            <div class="faq-answer"><p>Foto kamu tidak disimpan di database kami. Semua proses berjalan langsung di HP atau komputer kamu, jadi foto tidak dikirim ke mana pun.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Bedanya Gratis dan Pro apa?</summary>
+            <div class="faq-answer"><p>Gratis bisa 20 foto sekali proses dengan jatah 500 foto sebulan. Pro bisa 100 foto sekali proses dengan jatah 2.000 foto sebulan.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Cara upgrade Pro bagaimana?</summary>
+            <div class="faq-answer"><p>Buka halaman Upgrade Pro, lalu pilih paket Bulanan atau Tahunan. Setelah pembayaran aktif, kamu bisa masuk dengan akun Pro.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Sudah bayar, Pro saya kapan aktif?</summary>
+            <div class="faq-answer"><p>Setelah pembayaran masuk, Pro aktif otomatis. Kalau belum aktif, hubungi bantuan lewat tombol WhatsApp di bawah halaman.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Jatah foto saya habis, harus bagaimana?</summary>
+            <div class="faq-answer"><p>Tunggu bulan depan karena jatah kembali penuh, atau upgrade ke Pro buat dapat jatah lebih banyak sekarang.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Foto format apa saja yang bisa?</summary>
+            <div class="faq-answer"><p>JPG, JPEG, PNG, dan WebP. Hasil resize, watermark, dan ganti nama mengikuti format asli fotomu. Khusus Kompresi &amp; Ubah Format Foto, kamu bisa pilih hasil JPG, WebP, atau PNG.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Kenapa hasil download saya berupa ZIP?</summary>
+            <div class="faq-answer"><p>Kalau kamu pilih kemasan ZIP, semua foto dikumpulkan dalam satu file supaya lebih mudah di-download sekaligus. Mau satu per satu? Pilih kemasan file satuan.</p></div>
+          </details>
+        </div>
+        <div class="dev-contact dev-contact--faq">
+          <p>AltavistaKreasi Digital Studio • Indonesia</p>
+          <p><a data-wa-link href="https://wa.me/6285641627571" target="_blank" rel="noopener">WA: +62 856-4162-7571</a></p>
+          <p><a href="mailto:altavista.kreasi@gmail.com">Email: altavista.kreasi@gmail.com</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Upgrade Pro ===== -->
+    <section class="page info-page" data-page="pro" hidden aria-label="Upgrade Pro">
+      <div class="container">
+        <a class="back-link" href="/" data-link>← Beranda</a>
+        <h1>Upgrade Pro</h1>
+        <p class="app-sub">Buat jualan yang lebih ramai: proses lebih banyak foto sekali jalan dan jatah bulanan lebih lega.</p>
+
+        <div class="plan-grid">
+          <article class="plan-card">
+            <p class="plan-card__label">Gratis</p>
+            <p class="plan-card__price">Rp0</p>
+            <ul class="plan-card__list">
+              <li>20 foto sekali proses</li>
+              <li>Jatah 500 foto per bulan</li>
+              <li>Semua aplikasi bisa dipakai</li>
+              <li>Tanpa daftar</li>
+            </ul>
+          </article>
+          <article class="plan-card plan-card--pro">
+            <p class="plan-card__label">Pro</p>
+            <p class="plan-card__price">Rp6.000 <span>/ bulan</span></p>
+            <ul class="plan-card__list">
+              <li>100 foto sekali proses</li>
+              <li>Jatah 2.000 foto per bulan</li>
+              <li>Semua aplikasi bisa dipakai</li>
+              <li>Prioritas bantuan</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="price-grid">
+          <article class="price-card">
+            <p class="price-card__name">Pro Bulanan</p>
+            <p class="price-card__price">Rp6.000 <span>/ bulan</span></p>
+            <p class="price-card__note">Cocok buat coba dulu, berhenti kapan saja.</p>
+            <button type="button" class="btn btn--gold btn--lg js-pro">Pilih Pro Bulanan</button>
+          </article>
+          <article class="price-card price-card--best">
+            <p class="price-card__tag">Paling hemat</p>
+            <p class="price-card__name">Pro Tahunan</p>
+            <p class="price-card__price">Rp60.000 <span>/ tahun</span></p>
+            <p class="price-card__note">Dapat 2 bulan gratis dibanding bayar bulanan.</p>
+            <button type="button" class="btn btn--burgundy btn--lg js-pro">Pilih Pro Tahunan</button>
+          </article>
+        </div>
+
+        <p class="pro-note">Login dan pembayaran Pro sedang disiapkan. Tombol di atas nanti mengarah ke halaman masuk dan pembayaran.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container site-footer__inner">
-      <a class="brand" href="#beranda" aria-label="FOSTETIK - kembali ke beranda">
-        <svg class="brand__mark" viewBox="0 0 64 64" role="img" aria-label="Logo FOSTETIK">
-          <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="#0D0D0F" stroke="#C9A227" stroke-opacity="0.35" stroke-width="1.5"/>
-          <rect x="22" y="17" width="24" height="22" fill="#6E1423"/>
-          <rect x="11" y="10" width="27" height="33" rx="1.5" fill="none" stroke="#C9A227" stroke-width="3.6"/>
-          <rect x="27" y="21" width="27" height="33" rx="1.5" fill="none" stroke="#C9A227" stroke-width="3.6"/>
-        </svg>
-        <span class="brand__text">
-          <span class="brand__name">FOSTETIK</span>
-          <span class="brand__slogan">TOOLS PROSES FOTO ESTETIK</span>
-        </span>
-      </a>
-      <p class="site-footer__note">Tools proses foto massal untuk penjual online. Semua foto diproses di perangkat Anda dan tidak pernah dikirim ke server.</p>
+      <p class="site-footer__made">Dibuat untuk membantu UMKM Indonesia</p>
+      <div class="dev-contact">
+        <p>AltavistaKreasi Digital Studio • Indonesia</p>
+        <p><a data-wa-link href="https://wa.me/6285641627571" target="_blank" rel="noopener">WA: +62 856-4162-7571</a></p>
+        <p><a href="mailto:altavista.kreasi@gmail.com">Email: altavista.kreasi@gmail.com</a></p>
+      </div>
+      <a class="btn btn--outline-gold btn--sm" data-wa-link href="https://wa.me/6285641627571" target="_blank" rel="noopener">Butuh bantuan? Chat WhatsApp</a>
       <p class="site-footer__copy">© 2027 FOSTETIK · TOOLS PROSES FOTO ESTETIK</p>
     </div>
   </footer>
@@ -623,7 +871,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <noscript>
-    <p style="text-align:center;padding:1rem;background:#6E1423;color:#FAF6EF">Aktifkan JavaScript agar FOSTETIK dapat memproses foto.</p>
+    <p style="text-align:center;padding:1rem;background:#6E1423;color:#FAF6EF">Aktifkan JavaScript agar Fostetik bisa memproses foto.</p>
   </noscript>
 
   <script type="module" src="/js/app.js"></script>

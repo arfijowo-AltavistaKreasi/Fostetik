@@ -1,5 +1,5 @@
 // Service worker FOSTETIK: simpan semua file inti agar aplikasi bisa dibuka tanpa internet.
-const CACHE = 'fostetik-v6';
+const CACHE = 'fostetik-v9';
 
 const CORE = [
   '/',
@@ -9,8 +9,13 @@ const CORE = [
   '/js/processor.js',
   '/js/zip.js',
   '/js/pdf.js',
+  '/js/quota.js',
   '/js/renamer.js',
   '/js/renamer-ui.js',
+  '/js/image-apps.js',
+  '/js/site.js',
+  '/robots.txt',
+  '/sitemap.xml',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/icon-192.png',
@@ -55,12 +60,15 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
 
-      // Halaman utama: coba internet dulu agar pembaruan cepat sampai, lalu pakai simpanan saat offline.
+      // Halaman utama dan semua alamat aplikasi: coba internet dulu, lalu pakai simpanan saat offline.
       if (req.mode === 'navigate') {
         try {
           const res = await fetch(req);
-          if (res && res.ok) cache.put('/index.html', res.clone()).catch(() => {});
-          return res;
+          if (res && res.ok) {
+            cache.put('/index.html', res.clone()).catch(() => {});
+            return res;
+          }
+          throw new Error('respons tidak ok');
         } catch (err) {
           const fallback = (await cache.match('/index.html')) || (await cache.match('/'));
           if (fallback) return fallback;

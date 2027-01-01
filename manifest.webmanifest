@@ -1,7 +1,7 @@
 {
-  "name": "FOSTETIK - Tools Proses Foto Estetik",
-  "short_name": "FOSTETIK",
-  "description": "Tools proses foto massal untuk penjual online: resize, kompres, watermark, dan ganti nama. Semua diproses di browser.",
+  "name": "Fostetik - Alat foto buat jualan online",
+  "short_name": "Fostetik",
+  "description": "Alat foto buat jualan online: kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto kamu tidak disimpan di database kami.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",

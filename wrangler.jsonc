@@ -5,6 +5,8 @@
   "compatibility_date": "2026-01-01",
   "assets": {
     // index.html ada di root repo, jadi folder aset adalah root repo.
-    "directory": "."
+    "directory": ".",
+    // Semua alamat aplikasi (/compress-format, /renamer, dst.) dilayani oleh index.html.
+    "not_found_handling": "single-page-application"
   }
 }

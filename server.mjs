@@ -23,6 +23,7 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 const server = createServer(async (req, res) => {
@@ -50,15 +51,21 @@ const server = createServer(async (req, res) => {
       return;
     }
 
-    const info = await stat(filePath).catch(() => null);
+    let info = await stat(filePath).catch(() => null);
+    let servePath = filePath;
+    // Alamat aplikasi (tanpa ekstensi file) diarahkan ke index.html agar bisa dibuka langsung.
+    if ((!info || !info.isFile()) && !extname(filePath)) {
+      servePath = join(ROOT, 'index.html');
+      info = await stat(servePath).catch(() => null);
+    }
     if (!info || !info.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Tidak ditemukan');
       return;
     }
 
-    const data = await readFile(filePath);
-    const ext = extname(filePath).toLowerCase();
+    const data = await readFile(servePath);
+    const ext = extname(servePath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': data.length,

@@ -1,7 +1,8 @@
-// Mesin proses foto: resize, kompres, watermark, dan ganti nama.
-// Semua berjalan di browser memakai Canvas. Tidak ada data yang dikirim ke server.
+// Mesin proses foto FOSTETIK: kompresi & ubah format, resize & crop, dan watermark.
+// Semua berjalan lokal di perangkat. Tidak ada foto yang dikirim ke mana pun.
 
 export const PRESETS = {
+  square: { width: 1080, height: 1080 },
   shopee: { width: 1024, height: 1024 },
   tokopedia: { width: 1000, height: 1000 },
   tiktok: { width: 1080, height: 1080 },
@@ -9,17 +10,31 @@ export const PRESETS = {
   instagram: { width: 1080, height: 1350 },
 };
 
-const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+export const RATIOS = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9 };
+
+const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const FONT_STACK = '"Plus Jakarta Sans", "Inter", "Segoe UI", Arial, sans-serif';
 
-export function buildName(pattern, index, originalName, format) {
-  let base = String(pattern || '').trim() || 'produk-{nomor}';
-  if (!/\{nomor\}/i.test(base)) base += '-{nomor}';
-  const num = String(index + 1).padStart(3, '0');
-  const orig = String(originalName || 'foto').replace(/\.[^.]+$/, '');
-  base = base.replace(/\{nomor\}/gi, num).replace(/\{nama\}/gi, orig);
-  base = base.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() || `foto-${num}`;
-  return `${base}.${format}`;
+const UNSUPPORTED_MSG = 'Format foto tidak didukung. Pakai file JPG, PNG, atau WebP ya.';
+
+/** Ekstensi huruf kecil, misalnya "jpg", "png", "webp". */
+export function extOf(name) {
+  const m = /\.([^./\\]+)$/.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : 'jpg';
+}
+
+/** Kenali format asli file: { ext, mime } atau null bila bukan JPG/PNG/WebP. */
+export function photoInfo(file) {
+  const type = String((file && file.type) || '').toLowerCase();
+  const typeMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  if (typeMap[type]) {
+    const ext = /\.jpeg$/i.test(file.name || '') ? 'jpeg' : typeMap[type];
+    return { ext, mime: type };
+  }
+  const ext = extOf(file && file.name);
+  if (MIME[ext]) return { ext, mime: MIME[ext] };
+  if (!type) return { ext: 'jpg', mime: 'image/jpeg' };
+  return null;
 }
 
 /** Buka file foto menjadi sumber gambar. Selalu panggil source.done() setelah selesai. */
@@ -43,7 +58,7 @@ async function loadSource(file) {
     img.decoding = 'async';
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
+      img.onerror = () => reject(new Error('Foto tidak dapat dibaca. Coba pilih foto lain ya.'));
       img.src = url;
     });
     return {
@@ -58,170 +73,203 @@ async function loadSource(file) {
   }
 }
 
-function drawWatermark(ctx, tw, th, opts) {
-  const text = opts.wmTextOn ? String(opts.wmText || '').trim() : '';
-  const logo = opts.wmLogoOn && opts.logo && opts.logo.img ? opts.logo : null;
-  if (!text && !logo) return;
+function canvasBlob(canvas, mime, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Foto gagal diproses. Coba lagi ya.'))),
+      mime,
+      quality
+    );
+  });
+}
 
-  const unit = tw * (opts.wmSize / 100);
+function placeBlock(pos, tw, th, blockW, blockH, margin) {
+  const vert = String(pos || 'br')[0]; // t = atas, m = tengah, b = bawah
+  const horiz = String(pos || 'br')[1]; // l = kiri, c = tengah, r = kanan
+  const x = horiz === 'l' ? margin : horiz === 'r' ? tw - margin - blockW : (tw - blockW) / 2;
+  const y = vert === 't' ? margin : vert === 'b' ? th - margin - blockH : (th - blockH) / 2;
+  return { x, y };
+}
+
+function drawTextWatermark(ctx, tw, th, opts) {
+  const text = String(opts.wmText || '').trim();
+  if (!text) return;
   const margin = Math.max(8, Math.round(tw * 0.035));
-  const gap = Math.round(unit * 0.3);
+  const unit = tw * (Number(opts.wmTextSize) || 8) / 100;
 
   ctx.save();
-  ctx.globalAlpha = opts.wmOpacity;
-
-  // Ukuran teks
-  let fontSize = Math.round(unit);
-  let textW = 0;
-  const textH = () => Math.round(fontSize * 1.05);
-  if (text) {
+  ctx.globalAlpha = Number(opts.wmTextOpacity);
+  let fontSize = Math.max(8, Math.round(unit));
+  ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
+  let textW = ctx.measureText(text).width;
+  const maxTextW = tw * 0.88;
+  if (textW > maxTextW) {
+    fontSize = Math.max(8, Math.floor(fontSize * (maxTextW / textW)));
     ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
     textW = ctx.measureText(text).width;
-    const maxTextW = tw * 0.88;
-    if (textW > maxTextW) {
-      fontSize = Math.max(8, Math.floor(fontSize * (maxTextW / textW)));
-      ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
-      textW = ctx.measureText(text).width;
-    }
   }
+  const textH = Math.round(fontSize * 1.05);
+  const { x, y } = placeBlock(opts.wmTextPos, tw, th, textW, textH, margin);
 
-  // Ukuran logo
-  let logoW = 0;
-  let logoH = 0;
-  if (logo) {
-    logoW = Math.min(unit * 2.2, tw * 0.5);
-    const ratio = (logo.img.naturalHeight || 1) / (logo.img.naturalWidth || 1);
-    logoH = Math.max(1, Math.round(logoW * ratio));
-  }
-
-  const both = Boolean(text && logo);
-  const blockW = Math.max(textW, logoW);
-  const blockH = (text ? textH() : 0) + (logo ? logoH : 0) + (both ? gap : 0);
-
-  const pos = opts.wmPos || 'br';
-  const vert = pos[0]; // t = atas, m = tengah, b = bawah
-  const horiz = pos[1]; // l = kiri, c = tengah, r = kanan
-
-  let blockX;
-  if (horiz === 'l') blockX = margin;
-  else if (horiz === 'r') blockX = tw - margin - blockW;
-  else blockX = (tw - blockW) / 2;
-
-  let blockY;
-  if (vert === 't') blockY = margin;
-  else if (vert === 'b') blockY = th - margin - blockH;
-  else blockY = (th - blockH) / 2;
-
-  // Bila menempel di bawah, teks diletakkan paling bawah agar tidak terpotong.
-  const order = both ? (vert === 'b' ? ['logo', 'text'] : ['text', 'logo']) : [logo ? 'logo' : 'text'];
-  let y = blockY;
-
-  for (const part of order) {
-    if (part === 'text') {
-      const x = horiz === 'l' ? blockX : horiz === 'r' ? blockX + blockW - textW : blockX + (blockW - textW) / 2;
-      const h = textH();
-      ctx.save();
-      ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = opts.wmColor || '#FFFFFF';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-      ctx.shadowBlur = Math.max(2, unit * 0.1);
-      ctx.shadowOffsetY = Math.max(1, unit * 0.03);
-      ctx.fillText(text, x, y + h / 2);
-      ctx.restore();
-      y += h + gap;
-    } else {
-      const x = horiz === 'l' ? blockX : horiz === 'r' ? blockX + blockW - logoW : blockX + (blockW - logoW) / 2;
-      ctx.drawImage(logo.img, x, y, logoW, logoH);
-      y += logoH + gap;
-    }
-  }
-
+  ctx.font = `800 ${fontSize}px ${FONT_STACK}`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = opts.wmColor || '#FFFFFF';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowBlur = Math.max(2, unit * 0.1);
+  ctx.shadowOffsetY = Math.max(1, unit * 0.03);
+  ctx.fillText(text, x, y + textH / 2);
   ctx.restore();
 }
 
+function drawLogoWatermark(ctx, tw, th, opts) {
+  const logo = opts.wmLogoOn ? opts.logo : null;
+  if (!logo || !logo.img) return;
+  const margin = Math.max(8, Math.round(tw * 0.035));
+  const ratio = (logo.h || 1) / (logo.w || 1);
+  const logoW = Math.max(8, Math.min(tw * 0.9, (tw * (Number(opts.wmLogoSize) || 14)) / 100));
+  const logoH = Math.max(1, Math.round(logoW * ratio));
+  const { x, y } = placeBlock(opts.wmLogoPos, tw, th, logoW, logoH, margin);
+
+  ctx.save();
+  ctx.globalAlpha = Number(opts.wmLogoOpacity);
+  ctx.drawImage(logo.img, x, y, logoW, logoH);
+  ctx.restore();
+}
+
+function cropBox(sw, sh, ratio) {
+  if (!ratio || ratio === 'free' || !RATIOS[ratio]) return { x: 0, y: 0, w: sw, h: sh };
+  const r = RATIOS[ratio];
+  let cw = sw;
+  let ch = sh;
+  if (sw / sh > r) cw = sh * r;
+  else ch = sw / r;
+  return { x: (sw - cw) / 2, y: (sh - ch) / 2, w: cw, h: ch };
+}
+
+function coverSource(box, targetW, targetH) {
+  const targetRatio = targetW / targetH;
+  const boxRatio = box.w / box.h;
+  let cw = box.w;
+  let ch = box.h;
+  if (boxRatio > targetRatio) cw = box.h * targetRatio;
+  else if (boxRatio < targetRatio) ch = box.w / targetRatio;
+  return {
+    x: box.x + (box.w - cw) / 2,
+    y: box.y + (box.h - ch) / 2,
+    w: cw,
+    h: ch,
+  };
+}
+
 /**
- * Proses satu foto menjadi hasil baru.
- * @returns {Promise<{blob: Blob, url: string, name: string, width: number, height: number, size: number, format: string}>}
+ * Proses satu foto.
+ * job: { type:'compress'|'resize'|'watermark', ... }
+ * @returns {Promise<{blob:Blob, url:string, name:string, width:number, height:number, size:number, note?:string}>}
  */
-export async function processItem(item, index, opts) {
-  const source = await loadSource(item.file);
+export async function processJob(item, index, job) {
+  const file = item.file;
+  const info = photoInfo(file);
+  if (!info) throw new Error(UNSUPPORTED_MSG);
+
+  const source = await loadSource(file);
   try {
     const sw = source.w;
     const sh = source.h;
-    if (!sw || !sh) throw new Error('Ukuran foto tidak terbaca.');
-
-    // Simpan dimensi asli yang sudah terkoreksi orientasi.
+    if (!sw || !sh) throw new Error('Ukuran foto tidak terbaca. Coba pilih foto lain ya.');
     item.width = sw;
     item.height = sh;
 
     let tw = sw;
     let th = sh;
-    if (opts.preset !== 'original') {
-      tw = opts.width;
-      th = opts.height;
+    let format = info.ext;
+    let mime = info.mime;
+    let quality;
+    let srcBox = { x: 0, y: 0, w: sw, h: sh };
+    let drawBox = null;
+
+    if (job.type === 'compress') {
+      format = job.format || 'jpg';
+      mime = MIME[format];
+      quality = format === 'png' ? undefined : job.quality;
+    } else if (job.type === 'resize') {
+      quality = info.mime === 'image/png' ? undefined : 0.92;
+      const hasRatio = Boolean(job.ratio && job.ratio !== 'free' && RATIOS[job.ratio]);
+      srcBox = cropBox(sw, sh, job.ratio);
+      if (job.size === 'original') {
+        tw = Math.max(1, Math.round(srcBox.w));
+        th = Math.max(1, Math.round(srcBox.h));
+        drawBox = { sx: srcBox.x, sy: srcBox.y, sw: srcBox.w, sh: srcBox.h, dx: 0, dy: 0, dw: tw, dh: th };
+      } else {
+        tw = Math.max(1, Math.round(job.width));
+        th = Math.max(1, Math.round(job.height));
+        if (hasRatio) {
+          // Rasio crop dipilih: potongan ditaruh utuh di tengah bingkai tanpa gepeng.
+          const scale = Math.min(tw / srcBox.w, th / srcBox.h);
+          const dw = srcBox.w * scale;
+          const dh = srcBox.h * scale;
+          drawBox = { sx: srcBox.x, sy: srcBox.y, sw: srcBox.w, sh: srcBox.h, dx: (tw - dw) / 2, dy: (th - dh) / 2, dw, dh };
+        } else {
+          // Tanpa rasio crop: foto mengisi bingkai tanpa gepeng.
+          const cov = coverSource(srcBox, tw, th);
+          drawBox = { sx: cov.x, sy: cov.y, sw: cov.w, sh: cov.h, dx: 0, dy: 0, dw: tw, dh: th };
+        }
+      }
+    } else if (job.type === 'watermark') {
+      quality = info.mime === 'image/png' ? undefined : 0.92;
+    } else {
+      throw new Error('Jenis proses tidak dikenal.');
     }
-    if (!tw || !th || tw < 1 || th < 1) throw new Error('Ukuran tujuan tidak valid.');
+
+    // Kompresi: foto tidak diperbesar dan file tidak dibuat lebih besar dari aslinya.
+    if (job.type === 'compress' && mime === info.mime && (job.format === 'png') === (info.mime === 'image/png')) {
+      // Lanjut dulu, cek ukuran setelah dibuat.
+    }
 
     const canvas = document.createElement('canvas');
     canvas.width = tw;
     canvas.height = th;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Browser tidak mendukung pemrosesan foto.');
+    if (!ctx) throw new Error('Perangkat ini belum bisa memproses foto. Coba pakai perangkat lain ya.');
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    const isJpg = opts.format === 'jpg';
-    if (isJpg) {
+    if (mime === 'image/jpeg') {
       // JPEG tidak mendukung transparansi: beri latar putih.
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, tw, th);
     }
 
-    if (opts.preset === 'original') {
-      ctx.drawImage(source.src, 0, 0, sw, sh, 0, 0, tw, th);
-    } else if (opts.fit === 'contain') {
-      const scale = Math.min(tw / sw, th / sh);
-      const dw = Math.round(sw * scale);
-      const dh = Math.round(sh * scale);
-      ctx.drawImage(source.src, 0, 0, sw, sh, Math.round((tw - dw) / 2), Math.round((th - dh) / 2), dw, dh);
+    if (drawBox) {
+      ctx.drawImage(source.src, drawBox.sx, drawBox.sy, drawBox.sw, drawBox.sh, drawBox.dx, drawBox.dy, drawBox.dw, drawBox.dh);
     } else {
-      // Cover: potong bagian tengah agar mengisi bingkai tanpa gepeng.
-      const targetRatio = tw / th;
-      const srcRatio = sw / sh;
-      let cw = sw;
-      let ch = sh;
-      let cx = 0;
-      let cy = 0;
-      if (srcRatio > targetRatio) {
-        cw = sh * targetRatio;
-        cx = (sw - cw) / 2;
-      } else if (srcRatio < targetRatio) {
-        ch = sw / targetRatio;
-        cy = (sh - ch) / 2;
-      }
-      ctx.drawImage(source.src, cx, cy, cw, ch, 0, 0, tw, th);
+      ctx.drawImage(source.src, 0, 0, sw, sh, 0, 0, tw, th);
     }
 
-    drawWatermark(ctx, tw, th, opts);
-
-    const mime = MIME[opts.format];
-    const quality = isJpg || opts.format === 'webp' ? opts.quality : undefined;
-    const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (b) => (b ? resolve(b) : reject(new Error('Hasil foto gagal dibuat.'))),
-        mime,
-        quality
-      );
-    });
-
-    if (opts.format === 'webp' && blob.type === 'image/png') {
-      throw new Error('Browser ini belum mendukung format WebP. Pilih JPG atau PNG.');
+    if (job.type === 'watermark') {
+      drawLogoWatermark(ctx, tw, th, job);
+      drawTextWatermark(ctx, tw, th, job);
     }
 
-    const name = buildName(opts.pattern, index, item.name, opts.format);
+    let blob = await canvasBlob(canvas, mime, quality);
+    let note = '';
+
+    if (job.type === 'compress' && (format === 'webp') && blob.type !== 'image/webp') {
+      throw new Error('Perangkat ini belum bisa mengubah ke WebP. Pilih JPG atau PNG ya.');
+    }
+
+    // Bila format sama dan hasil justru lebih besar, pakai file asli agar file tidak membengkak.
+    if (job.type === 'compress' && mime === info.mime && blob.size >= file.size) {
+      blob = file;
+      note = 'File sudah optimal, jadi file asli dipakai.';
+    }
+
+    const pad = String(index + 1).padStart(3, '0');
+    const prefix = job.type === 'compress' ? 'kompresi' : job.type === 'resize' ? 'resize' : 'watermark';
+    const outExt = job.type === 'compress' ? format : info.ext;
+    const name = `${prefix}-${pad}.${outExt}`;
+
     return {
       blob,
       url: URL.createObjectURL(blob),
@@ -229,7 +277,7 @@ export async function processItem(item, index, opts) {
       width: tw,
       height: th,
       size: blob.size,
-      format: opts.format,
+      note,
     };
   } finally {
     source.done();

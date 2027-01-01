@@ -1,7 +1,7 @@
-// Antarmuka Batch Image Renamer. Semua proses berjalan lokal di browser.
-import { isSupportedImage, planNames, encodeImage } from './renamer.js';
+// Antarmuka Batch Renamer. Hanya ganti nama: format dan isi file tidak diubah.
+import { isSupportedImage, planNames } from './renamer.js';
 import { makeZip } from './zip.js';
-import { makePdf } from './pdf.js';
+import { PLAN, checkBatch, consume } from './quota.js';
 
 const ICON_TRASH =
   '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.8 4.2h10.4M6.2 4.2V2.9c0-.4.3-.7.7-.7h2.2c.4 0 .7.3.7.7v1.3M4.2 4.2l.6 8.5c0 .6.5 1 1 1h4.4c.5 0 1-.4 1-1l.6-8.5M6.6 6.8v4.4M9.4 6.8v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -14,20 +14,25 @@ const ICON_DOWN =
 const ICON_DOWNLOAD =
   '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M2.5 12.8v.7c0 .4.3.7.7.7h9.6c.4 0 .7-.3.7-.7v-.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-const FORMAT_LABEL = { original: 'Asli', jpg: 'JPG', webp: 'WebP', png: 'PNG', pdf: 'PDF' };
-const PACKAGE_LABEL = { zip: 'ZIP', files: 'file satuan' };
+function timestamp() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+}
 
 export function initRenamer(hooks) {
-  const { formatBytes, showToast, triggerDownload, nextFrame, esc } = hooks;
+  const { formatBytes, showToast, triggerDownload, nextFrame, esc, setStep } = hooks;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const el = {
-    section: $('#alatRename'),
+    section: $('#rnPage'),
     dropzone: $('#rnDropzone'),
     input: $('#rnInput'),
     pickBtn: $('#rnPickBtn'),
     notice: $('#rnNotice'),
+    noticeText: $('#rnNoticeText'),
+    noticeUpgrade: $('#rnNoticeUpgrade'),
     summary: $('#rnSummary'),
     clearBtn: $('#rnClearBtn'),
     dndOn: $('#rnDndOn'),
@@ -41,13 +46,7 @@ export function initRenamer(hooks) {
     digits: $('#rnDigits'),
     suffix: $('#rnSuffix'),
     seo: $('#rnSeo'),
-    format: $('#rnFormat'),
-    formatHint: $('#rnFormatHint'),
-    qualityField: $('#rnQualityField'),
-    quality: $('#rnQuality'),
-    qualityValue: $('#rnQualityValue'),
-    packageField: $('#rnPackageField'),
-    exportBtn: $('#rnExportBtn'),
+    processBtn: $('#rnProcessBtn'),
     downloadBtn: $('#rnDownloadBtn'),
     progress: $('#rnProgress'),
     progressFill: $('#rnProgressFill'),
@@ -65,55 +64,32 @@ export function initRenamer(hooks) {
   /* ================= Pengaturan ================= */
 
   function readOptions() {
-    const packageInput = $('input[name="rnPackage"]:checked');
     return {
       prefix: el.prefix.value,
       start: el.start.value,
       digits: el.digits.value,
       suffix: el.suffix.value,
       seo: el.seo.checked,
-      format: el.format.value,
-      quality: Number(el.quality.value) / 100,
-      package: packageInput ? packageInput.value : 'zip',
     };
   }
 
-  function rangePercent(input) {
-    const min = Number(input.min) || 0;
-    const max = Number(input.max) || 100;
-    const val = Number(input.value) || 0;
-    return max > min ? ((val - min) / (max - min)) * 100 : 0;
+  function readPackage() {
+    const input = $('input[name="rnPackage"]:checked');
+    return input ? input.value : 'zip';
   }
 
   function syncControls() {
-    const opts = readOptions();
-    const showQuality = opts.format === 'jpg' || opts.format === 'webp';
-    el.qualityField.hidden = !showQuality;
-    el.quality.disabled = !showQuality;
-    el.qualityValue.textContent = `${el.quality.value}%`;
-    el.quality.style.setProperty('--fill', `${rangePercent(el.quality)}%`);
-    el.packageField.hidden = opts.format === 'pdf';
-
-    if (opts.format === 'original') {
-      el.formatHint.textContent =
-        'Format Asli memakai file asli tanpa encode ulang, jadi kualitasnya utuh 100% dan prosesnya instan.';
-    } else if (opts.format === 'png') {
-      el.formatHint.textContent = 'PNG bersifat lossless. Gambar tidak dikompres ulang dengan slider kualitas.';
-    } else if (opts.format === 'pdf') {
-      el.formatHint.textContent =
-        'Semua gambar digabung jadi satu PDF sesuai urutan thumbnail, satu gambar per halaman.';
-    } else {
-      el.formatHint.textContent = `Semua gambar di-encode ulang ke ${FORMAT_LABEL[opts.format]} dengan kualitas ${el.quality.value}%.`;
-    }
+    // Tidak ada pilihan format: hasil selalu mengikuti format asli file.
   }
 
   /* ================= Status & tampilan ================= */
 
-  function setNotice(text) {
+  function setNotice(text, upgrade) {
     clearTimeout(noticeTimer);
-    el.notice.textContent = text || '';
+    el.noticeText.textContent = text || '';
     el.notice.hidden = !text;
-    if (text) noticeTimer = setTimeout(() => { el.notice.hidden = true; }, 9000);
+    if (el.noticeUpgrade) el.noticeUpgrade.hidden = !(text && upgrade);
+    if (text && !upgrade) noticeTimer = setTimeout(() => { el.notice.hidden = true; }, 9000);
   }
 
   function resetProgress() {
@@ -141,45 +117,39 @@ export function initRenamer(hooks) {
     const total = state.items.length;
     const busy = state.busy;
     const ex = state.exported;
-    const opts = readOptions();
 
-    el.exportBtn.disabled = busy || total === 0;
+    el.fieldset.disabled = busy;
+    el.processBtn.disabled = busy || total === 0;
     el.downloadBtn.disabled = busy || !ex;
     el.clearBtn.disabled = busy || total === 0;
     el.pickBtn.disabled = busy;
-    el.exportBtn.textContent = busy ? 'Mengekspor…' : 'Ekspor Sekarang';
+    el.processBtn.textContent = busy ? 'Memproses…' : 'Proses & Ganti Nama';
     el.downloadBtn.textContent = ex
       ? ex.kind === 'zip'
-        ? 'Unduh ZIP'
-        : ex.kind === 'pdf'
-          ? 'Unduh PDF'
-          : 'Unduh Semua (File)'
-      : 'Unduh Hasil';
+        ? 'Download ZIP'
+        : 'Download Semua'
+      : 'Download Hasil';
 
     const totalSize = state.items.reduce((sum, item) => sum + (item.size || 0), 0);
     if (!total) {
-      el.summary.textContent = 'Belum ada gambar';
+      el.summary.textContent = 'Belum ada foto';
     } else {
-      el.summary.textContent = `${total} gambar · total ${formatBytes(totalSize)}`;
+      el.summary.textContent = `${total} foto · total ${formatBytes(totalSize)}`;
     }
 
     let hint;
-    if (!total) hint = 'Tambahkan gambar untuk mulai.';
+    if (!total) hint = 'Tambahkan foto untuk mulai.';
     else if (busy) hint = '';
     else if (ex) {
-      const kindText =
-        ex.kind === 'zip'
-          ? 'dalam satu ZIP'
-          : ex.kind === 'pdf'
-            ? 'sebagai satu PDF'
-            : 'sebagai file satuan';
-      hint = `Selesai. ${total} gambar siap diunduh ${kindText}.`;
+      const kindText = ex.kind === 'zip' ? 'dalam satu ZIP' : 'sebagai file satuan';
+      hint = `Selesai. ${total} foto siap di-download ${kindText}. Format dan isi file tidak berubah.`;
     } else {
-      const target = opts.format === 'pdf' ? 'satu PDF' : `${PACKAGE_LABEL[opts.package]} ${FORMAT_LABEL[opts.format]}`;
-      hint = `${total} gambar · total ${formatBytes(totalSize)} siap diekspor ke ${target} (${FORMAT_LABEL[opts.format] === 'Asli' ? 'format Asli, kualitas utuh' : `format ${FORMAT_LABEL[opts.format]}`}). Klik Ekspor Sekarang.`;
+      hint = `${total} foto siap diganti namanya. Klik Proses & Ganti Nama. Format dan isi file tidak berubah.`;
     }
     el.hint.textContent = hint;
     el.hint.hidden = busy;
+
+    setStep('/renamer', ex ? 3 : total ? 2 : 1);
   }
 
   function itemHTML(item, index, plan, exportedEntry) {
@@ -187,11 +157,11 @@ export function initRenamer(hooks) {
     const upDisabled = index === 0 || state.busy;
     const actionDisabled = state.busy ? 'disabled' : '';
     const getBtn = exportedEntry
-      ? `<button type="button" class="rn-icon-btn rn-icon-btn--get" data-action="rn-get" ${actionDisabled} aria-label="Unduh ${esc(exportedEntry.name)}" title="Unduh ${esc(exportedEntry.name)}">${ICON_DOWNLOAD}</button>`
+      ? `<button type="button" class="rn-icon-btn rn-icon-btn--get" data-action="rn-get" ${actionDisabled} aria-label="Download ${esc(exportedEntry.name)}" title="Download ${esc(exportedEntry.name)}">${ICON_DOWNLOAD}</button>`
       : '';
     return `
       <li class="rn-item" data-id="${item.id}">
-        <span class="rn-item__handle" aria-hidden="true" title="Seret untuk mengubah urutan">${ICON_GRIP}</span>
+        <span class="rn-item__handle" aria-hidden="true" title="Geser untuk mengubah urutan">${ICON_GRIP}</span>
         <span class="rn-item__num" aria-hidden="true">${index + 1}</span>
         <button type="button" class="rn-item__thumb" data-action="rn-preview" ${actionDisabled} aria-label="Pratinjau ${esc(item.name)}">
           <img src="${item.url}" alt="Thumbnail ${esc(item.name)}" loading="lazy" decoding="async">
@@ -216,7 +186,7 @@ export function initRenamer(hooks) {
 
     if (!state.items.length) {
       el.list.innerHTML =
-        '<li class="rn-empty">Belum ada gambar. Tambahkan gambar lewat area unggah di atas untuk mulai mengganti nama.</li>';
+        '<li class="rn-empty">Belum ada foto. Tambahkan foto lewat area upload di atas untuk mulai mengganti nama.</li>';
       return;
     }
 
@@ -238,46 +208,56 @@ export function initRenamer(hooks) {
 
   function addFiles(fileList) {
     if (state.busy) {
-      showToast('Tunggu proses ekspor selesai.');
+      showToast('Tunggu proses selesai dulu ya.');
       return;
     }
     const files = Array.from(fileList || []);
     if (!files.length) return;
 
     const rejected = [];
-    let added = 0;
+    const valid = [];
     for (const file of files) {
       if (!isSupportedImage(file)) {
         rejected.push(file.name || 'tanpa nama');
         continue;
       }
-      const id = state.nextId++;
-      state.items.push({
-        id,
-        file,
-        name: file.name || `gambar-${id}`,
-        size: file.size || 0,
-        lastModified: file.lastModified || 0,
-        url: URL.createObjectURL(file),
-      });
-      added += 1;
-    }
-
-    if (added) {
-      revokeExport();
-      resetProgress();
-      render();
+      valid.push(file);
     }
 
     if (rejected.length) {
       const shown = rejected.slice(0, 3).join(', ');
       const more = rejected.length > 3 ? `, dan ${rejected.length - 3} file lain` : '';
       setNotice(
-        `${rejected.length} file tidak didukung: ${shown}${more}. Hanya JPG, JPEG, PNG, dan WebP yang bisa dipakai.`
+        `${rejected.length} file bukan foto JPG, PNG, atau WebP: ${shown}${more}. Pilih file JPG, PNG, atau WebP ya.`
       );
-      showToast(`${rejected.length} file tidak didukung dan dilewati.`);
-    } else if (added) {
-      setNotice('');
+      showToast(`${rejected.length} file bukan foto dan dilewati.`);
+    }
+
+    if (valid.length) {
+      const total = state.items.length + valid.length;
+      if (total > PLAN.free.perProcess) {
+        setNotice(
+          `Gratis maksimal ${PLAN.free.perProcess} foto sekali proses. Kamu memilih ${valid.length} foto, jadi totalnya ${total} foto. Pro bisa ${PLAN.pro.perProcess} foto sekali proses.`,
+          true
+        );
+        showToast('Terlalu banyak foto untuk paket Gratis.');
+        return;
+      }
+      for (const file of valid) {
+        const id = state.nextId++;
+        state.items.push({
+          id,
+          file,
+          name: file.name || `foto-${id}`,
+          size: file.size || 0,
+          lastModified: file.lastModified || 0,
+          url: URL.createObjectURL(file),
+        });
+      }
+      if (!rejected.length) setNotice('');
+      revokeExport();
+      resetProgress();
+      render();
     }
     updateState();
   }
@@ -296,8 +276,7 @@ export function initRenamer(hooks) {
 
   function clearAll() {
     if (state.busy || !state.items.length) return;
-    const ok = window.confirm('Hapus semua gambar dari daftar?');
-    if (!ok) return;
+    if (!window.confirm('Hapus semua foto dari daftar? Hasil yang belum di-download akan hilang.')) return;
     for (const item of state.items) URL.revokeObjectURL(item.url);
     state.items = [];
     revokeExport();
@@ -357,12 +336,10 @@ export function initRenamer(hooks) {
     if (!d || e.pointerId !== d.pointerId) return;
     e.preventDefault();
 
-    // Gulir otomatis saat jari atau kursor dekat tepi layar.
     const edge = 90;
     if (e.clientY < edge) window.scrollBy(0, -14);
     else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 14);
 
-    // Cari posisi sisip yang stabil: sebelum item pertama yang titik tengahnya ada di bawah jari/kursor.
     const siblings = $$('.rn-item', el.list).filter((node) => node !== d.item);
     let ref = null;
     for (const node of siblings) {
@@ -419,81 +396,81 @@ export function initRenamer(hooks) {
     document.body.classList.remove('lightbox-open');
   }
 
-  /* ================= Ekspor ================= */
+  /* ================= Proses ================= */
 
-  function timestamp() {
-    const d = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-  }
-
-  async function exportAll() {
+  async function processAll() {
     if (state.busy || !state.items.length) return;
+
+    const check = checkBatch(state.items.length);
+    if (!check.ok) {
+      setNotice(check.message, true);
+      showToast('Jatah gratis belum cukup untuk jumlah foto ini.');
+      return;
+    }
+
+    setNotice('');
     revokeExport();
     state.busy = true;
     resetProgress();
-    if (el.fieldset) el.fieldset.disabled = true;
     render();
     updateState();
+    await nextFrame();
 
     const opts = readOptions();
-    const plan = planNames(state.items, opts);
+    const packageKind = readPackage();
     const total = state.items.length;
-    const stamp = timestamp();
+    const now = timestamp();
+    let okCount = 0;
 
     try {
-      if (opts.format === 'pdf') {
-        setProgress(0, total, 'Menyiapkan halaman PDF…');
-        const blob = await makePdf(
-          state.items.map((item) => item.file),
-          (done, count) => {
-            setProgress(
-              done,
-              count,
-              done < count ? `Menyiapkan halaman ${done + 1} dari ${count}…` : `Menyusun PDF (${count} halaman)…`
-            );
-          }
-        );
+      if (packageKind === 'zip') {
+        const files = [];
+        for (let i = 0; i < total; i++) {
+          const item = state.items[i];
+          const plan = planNames(state.items, opts)[i];
+          setProgress(i, total, `Menyiapkan nama ${i + 1} dari ${total}: ${plan.name}`);
+          await nextFrame();
+          // File asli dipakai apa adanya: format dan isi tidak berubah.
+          files.push({ name: plan.name, blob: item.file });
+          okCount += 1;
+        }
+        setProgress(total, total, 'Menyusun file ZIP…');
+        await nextFrame();
+        const zipBlob = await makeZip(files);
         state.exported = {
-          kind: 'pdf',
-          name: `FOSTETIK-renamer-${stamp}.pdf`,
-          url: URL.createObjectURL(blob),
-          blob,
+          kind: 'zip',
+          name: `fostetik-renamer-${now}.zip`,
+          url: URL.createObjectURL(zipBlob),
+          blob: zipBlob,
         };
-        setProgress(total, total, `Selesai. PDF berisi ${total} halaman (${formatBytes(blob.size)}).`);
+        setProgress(total, total, `Selesai. ${total} foto masuk ke ZIP (${formatBytes(zipBlob.size)}).`);
       } else {
         const files = [];
         for (let i = 0; i < total; i++) {
           const item = state.items[i];
-          setProgress(i, total, `Mengekspor ${i + 1} dari ${total}: ${plan[i].name}`);
+          const plan = planNames(state.items, opts)[i];
+          setProgress(i, total, `Menyiapkan nama ${i + 1} dari ${total}: ${plan.name}`);
           await nextFrame();
-          const blob = await encodeImage(item.file, opts.format, opts.quality);
-          files.push({ itemId: item.id, name: plan[i].name, blob });
+          files.push({
+            itemId: item.id,
+            name: plan.name,
+            blob: item.file,
+            url: URL.createObjectURL(item.file),
+          });
+          okCount += 1;
         }
-
-        if (opts.package === 'zip') {
-          setProgress(total, total, 'Menyusun file ZIP…');
-          await nextFrame();
-          const zipBlob = await makeZip(files.map((f) => ({ name: f.name, blob: f.blob })));
-          state.exported = {
-            kind: 'zip',
-            name: `FOSTETIK-renamer-${stamp}.zip`,
-            url: URL.createObjectURL(zipBlob),
-            blob: zipBlob,
-          };
-          setProgress(total, total, `Selesai. ${total} gambar masuk ke ZIP (${formatBytes(zipBlob.size)}).`);
-        } else {
-          const out = files.map((f) => ({ ...f, url: URL.createObjectURL(f.blob) }));
-          state.exported = { kind: 'files', files: out };
-          setProgress(total, total, `Selesai. ${total} gambar siap diunduh sebagai file satuan.`);
-        }
+        state.exported = { kind: 'files', files };
+        setProgress(total, total, `Selesai. ${total} foto siap di-download sebagai file satuan.`);
       }
+
+      if (okCount > 0) consume(okCount);
     } catch (err) {
+      revokeExport();
       resetProgress();
-      showToast((err && err.message) || 'Ekspor gagal. Coba lagi ya.');
+      setNotice((err && err.message) || 'Gagal menyiapkan hasil. Coba lagi ya.');
+      showToast((err && err.message) || 'Gagal menyiapkan hasil. Coba lagi ya.');
     } finally {
       state.busy = false;
-      if (el.fieldset) el.fieldset.disabled = false;
       render();
       updateState();
     }
@@ -502,7 +479,7 @@ export function initRenamer(hooks) {
   async function downloadResult() {
     const ex = state.exported;
     if (!ex || state.busy) return;
-    if (ex.kind === 'zip' || ex.kind === 'pdf') {
+    if (ex.kind === 'zip') {
       triggerDownload(ex.url, ex.name);
       return;
     }
@@ -521,7 +498,13 @@ export function initRenamer(hooks) {
 
   /* ================= Event ================= */
 
-  function onSettingsChange() {
+  function onSettingsChange(e) {
+    if (e && e.target && e.target.name === 'rnPackage') {
+      revokeExport();
+      resetProgress();
+      updateState();
+      return;
+    }
     syncControls();
     if (state.exported) {
       revokeExport();
@@ -581,7 +564,7 @@ export function initRenamer(hooks) {
   });
   el.sortName.addEventListener('click', () => sortItems('name'));
   el.sortTime.addEventListener('click', () => sortItems('time'));
-  el.exportBtn.addEventListener('click', exportAll);
+  el.processBtn.addEventListener('click', processAll);
   el.downloadBtn.addEventListener('click', downloadResult);
 
   el.list.addEventListener('click', (e) => {
@@ -601,8 +584,6 @@ export function initRenamer(hooks) {
   });
 
   el.list.addEventListener('pointerdown', onPointerDown);
-  // Dengar di window agar drag tetap jalan walau item dipindah di dalam daftar
-  // (pointer capture bisa lepas saat elemen berpindah posisi di DOM).
   window.addEventListener('pointermove', onPointerMove, { passive: false });
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
@@ -612,8 +593,6 @@ export function initRenamer(hooks) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !el.lightbox.hidden) closeLightbox();
   });
-
-  // Gambar bisa hilang dari modul ini? Bersihkan URL saat halaman ditutup.
   window.addEventListener('pagehide', () => {
     closeLightbox();
   });
