@@ -431,6 +431,18 @@ body.drawer-open { overflow: hidden; }
   letter-spacing: 0.08em;
   color: rgba(250, 246, 239, 0.55);
 }
+.site-footer .btn--outline-gold {
+  background: var(--burgundy);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 10px 22px -14px rgba(201, 162, 39, 0.75);
+}
+.site-footer .btn--outline-gold:hover:not(:disabled),
+.site-footer .btn--outline-gold:focus-visible {
+  background: var(--burgundy-2);
+  border-color: var(--gold-2);
+  color: var(--gold-2);
+}
 
 /* ===== Kontak pengembang ===== */
 
