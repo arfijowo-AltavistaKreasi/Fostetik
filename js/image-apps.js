@@ -3,7 +3,7 @@
 import { processJob, photoInfo, PRESETS } from './processor.js';
 import { makeZip } from './zip.js';
 import { makePdf } from './pdf.js';
-import { PLAN, checkBatch, consume } from './quota.js';
+import { PLAN, checkBatch, consume, getRemaining } from './quota.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 
 const ICON_DOWNLOAD =
@@ -40,6 +40,22 @@ export function initImageApps(hooks) {
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   let idCounter = 0;
+  let downloadPulseTimer = 0;
+
+  function highlightDownload(app) {
+    const btn = app.els.downloadBtn;
+    if (!btn || btn.disabled) return;
+    btn.classList.remove('is-pulse');
+    void btn.offsetWidth;
+    btn.classList.add('is-pulse');
+    clearTimeout(downloadPulseTimer);
+    downloadPulseTimer = setTimeout(() => {
+      for (const a of apps) {
+        if (a.els.downloadBtn) a.els.downloadBtn.classList.remove('is-pulse');
+      }
+    }, 4000);
+    try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) { /* abaikan */ }
+  }
 
   /* ================= Lightbox pratinjau sebelum-sesudah ================= */
 
@@ -115,6 +131,7 @@ export function initImageApps(hooks) {
       progressFill: id('ProgressFill'),
       progressText: id('ProgressText'),
       hint: id('Hint'),
+      quotaInfo: id('QuotaInfo'),
       preview: id('Preview'),
       previewMeta: id('PreviewMeta'),
       previewBefore: id('PreviewBefore'),
@@ -473,6 +490,21 @@ export function initImageApps(hooks) {
     els.hint.textContent = hint;
     els.hint.hidden = busy;
 
+    if (els.quotaInfo) {
+      const need = pendingCharge(ex);
+      if (!ex) {
+        els.quotaInfo.hidden = true;
+        els.quotaInfo.textContent = '';
+      } else {
+        const left = getRemaining();
+        els.quotaInfo.hidden = false;
+        els.quotaInfo.textContent =
+          need > 0
+            ? `Download ini memakai ${need} jatah. Sisa jatah gratis bulan ini: ${left} foto.`
+            : `Sisa jatah gratis bulan ini: ${left} foto.`;
+      }
+    }
+
     const step = ex ? 3 : total ? 2 : 1;
     setStep(app.route, step);
   }
@@ -760,7 +792,23 @@ export function initImageApps(hooks) {
       app.state.busy = false;
       app.render();
       update(app);
+      if (app.state.exported) highlightDownload(app);
     }
+  }
+
+  // Hitung jatah yang akan dipakai bila hasil ini di-download (belum dikurangi).
+  function pendingCharge(ex) {
+    if (!ex) return 0;
+    if (ex.kind === 'zip') return ex.billed ? 0 : ex.count || 0;
+    if (!ex.files || !ex.files.length) return 0;
+    if (!ex.billedIds) ex.billedIds = new Set();
+    let n = 0;
+    ex.files.forEach((f, index) => {
+      const key = f.itemId != null ? `i${f.itemId}` : `x${index}`;
+      if (ex.billedIds.has(key)) return;
+      n += f.weight || 1;
+    });
+    return n;
   }
 
   // Jatah gratis baru dikurangi saat pengguna men-download hasil.
@@ -788,6 +836,7 @@ export function initImageApps(hooks) {
   async function downloadExport(app) {
     const ex = app.state.exported;
     if (!ex || app.state.busy) return;
+    if (app.els.downloadBtn) app.els.downloadBtn.classList.remove('is-pulse');
     if (ex.kind === 'zip') {
       triggerDownload(ex.url, ex.name);
       chargeExport(app, ex);
@@ -802,6 +851,7 @@ export function initImageApps(hooks) {
 
   function downloadOne(app, item) {
     if (!item.result || !item.result.url || app.state.busy) return;
+    if (app.els.downloadBtn) app.els.downloadBtn.classList.remove('is-pulse');
     triggerDownload(item.result.url, item.result.name);
     chargeExport(app, app.state.exported, item.id);
   }
@@ -1179,6 +1229,32 @@ export function initImageApps(hooks) {
     app.els.logoOpacity = $('#watLogoOpacity');
     app.els.logoOpacityValue = $('#watLogoOpacityValue');
 
+    // Tab Tulisan / Logo agar panel watermark tidak terlalu panjang.
+    const wmTabButtons = $$('[data-wm-tab]', els.settings);
+    const wmPanels = $$('[data-wm-panel]', els.settings);
+    const setWmTab = (tab) => {
+      els.settings.dataset.wmTab = tab;
+      for (const btn of wmTabButtons) {
+        const on = btn.dataset.wmTab === tab;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      }
+      for (const panel of wmPanels) panel.hidden = panel.dataset.wmPanel !== tab;
+    };
+    for (const btn of wmTabButtons) {
+      btn.addEventListener('click', () => setWmTab(btn.dataset.wmTab));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const next = btn.dataset.wmTab === 'text' ? 'logo' : 'text';
+        setWmTab(next);
+        const target = wmTabButtons.find((b) => b.dataset.wmTab === next);
+        if (target) target.focus();
+      });
+    }
+    setWmTab('text');
+
     const saveSettings = () =>
       savePrefs('watermark', {
         textOn: app.els.textOn.checked,
@@ -1229,6 +1305,8 @@ export function initImageApps(hooks) {
         img.src = saved.logoData;
       }
     }
+
+    if (!app.els.textOn.checked && app.els.logoOn.checked) setWmTab('logo');
 
     const sync = () => {
       saveSettings();

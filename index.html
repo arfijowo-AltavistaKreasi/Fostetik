@@ -96,10 +96,14 @@
           <p class="home-sub">Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami. 100% Aman</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
           <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
+          <p class="offline-badge">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 18.5h.01M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Bisa dipakai offline. Pasang aplikasi lewat menu, lalu buka tanpa internet.</span>
+          </p>
         </div>
 
         <nav class="app-cards" aria-label="Aplikasi Fostetik">
-          <a class="app-card" href="/compress-format" data-link>
+          <a class="app-card" href="/compress-format" data-link data-app="compress">
             <span class="app-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5V9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15M15 20h3.5a1.5 1.5 0 0 0 1.5-1.5V15M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -112,7 +116,7 @@
             </span>
           </a>
 
-          <a class="app-card" href="/resize-crop" data-link>
+          <a class="app-card" href="/resize-crop" data-link data-app="resize">
             <span class="app-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v13.5A1.5 1.5 0 0 0 8.5 18H21M3 7h13.5A1.5 1.5 0 0 1 18 8.5V21" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -125,7 +129,7 @@
             </span>
           </a>
 
-          <a class="app-card" href="/watermark" data-link>
+          <a class="app-card" href="/watermark" data-link data-app="watermark">
             <span class="app-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2M5 13h14M6.5 13v1.6a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V13M4.5 19.8h15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -138,7 +142,7 @@
             </span>
           </a>
 
-          <a class="app-card" href="/pdf-converter" data-link>
+          <a class="app-card" href="/pdf-converter" data-link data-app="pdf">
             <span class="app-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h6.8L18 7.7V19.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM13.8 3.5v4.2H18M9 12.5h6M9 16h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -151,7 +155,7 @@
             </span>
           </a>
 
-          <a class="app-card" href="/renamer" data-link>
+          <a class="app-card" href="/renamer" data-link data-app="renamer">
             <span class="app-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 6.5l3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -301,6 +305,7 @@
             <p class="progress__text" id="cmpProgressText" role="status" aria-live="polite"></p>
           </div>
           <p class="action-bar__hint" id="cmpHint">Tambahkan foto untuk mulai.</p>
+          <p class="action-bar__quota" id="cmpQuotaInfo" hidden></p>
         </div>
       </div>
     </section>
@@ -454,6 +459,7 @@
             <p class="progress__text" id="rszProgressText" role="status" aria-live="polite"></p>
           </div>
           <p class="action-bar__hint" id="rszHint">Tambahkan foto untuk mulai.</p>
+          <p class="action-bar__quota" id="rszQuotaInfo" hidden></p>
         </div>
       </div>
     </section>
@@ -541,6 +547,11 @@
                 </div>
                 <p class="field__hint">Simpan teks, posisi, warna, ukuran, dan logo. Preset bisa dipakai lagi kapan saja untuk semua foto.</p>
               </div>
+              <div class="wm-tabs" role="tablist" aria-label="Bagian watermark">
+                <button type="button" class="wm-tab is-active" id="watTabText" role="tab" aria-selected="true" aria-controls="watPanelText" data-wm-tab="text">Tulisan</button>
+                <button type="button" class="wm-tab" id="watTabLogo" role="tab" aria-selected="false" aria-controls="watPanelLogo" data-wm-tab="logo">Logo</button>
+              </div>
+              <div class="wm-panel" id="watPanelText" role="tabpanel" aria-labelledby="watTabText" data-wm-panel="text">
               <div class="field">
                 <label class="check"><input type="checkbox" id="watTextOn" checked><span>Watermark tulisan</span></label>
                 <div class="field__sub" id="watTextFields">
@@ -582,7 +593,9 @@
                   </div>
                 </div>
               </div>
+              </div>
 
+              <div class="wm-panel" id="watPanelLogo" role="tabpanel" aria-labelledby="watTabLogo" data-wm-panel="logo" hidden>
               <div class="field">
                 <label class="check"><input type="checkbox" id="watLogoOn"><span>Watermark logo</span></label>
                 <div class="field__sub" id="watLogoFields" hidden>
@@ -627,6 +640,7 @@
                   </div>
                 </div>
               </div>
+              </div>
 
               <div class="field">
                 <span class="field__label" id="watPackageLabel">Kemasan hasil</span>
@@ -653,6 +667,7 @@
             <p class="progress__text" id="watProgressText" role="status" aria-live="polite"></p>
           </div>
           <p class="action-bar__hint" id="watHint">Tambahkan foto untuk mulai.</p>
+          <p class="action-bar__quota" id="watQuotaInfo" hidden></p>
         </div>
       </div>
     </section>
@@ -732,6 +747,7 @@
             <p class="progress__text" id="pdfProgressText" role="status" aria-live="polite"></p>
           </div>
           <p class="action-bar__hint" id="pdfHint">Tambahkan foto untuk mulai.</p>
+          <p class="action-bar__quota" id="pdfQuotaInfo" hidden></p>
         </div>
       </div>
     </section>
@@ -848,6 +864,7 @@
             <p class="progress__text" id="rnProgressText" role="status" aria-live="polite"></p>
           </div>
           <p class="action-bar__hint" id="rnHint">Tambahkan foto untuk mulai.</p>
+          <p class="action-bar__quota" id="rnQuotaInfo" hidden></p>
         </div>
       </div>
     </section>

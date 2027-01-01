@@ -1,7 +1,7 @@
 // Antarmuka Batch Renamer. Hanya ganti nama: format dan isi file tidak diubah.
 import { isSupportedImage, planNames } from './renamer.js';
 import { makeZip } from './zip.js';
-import { PLAN, checkBatch, consume } from './quota.js';
+import { PLAN, checkBatch, consume, getRemaining } from './quota.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 
 const ICON_TRASH =
@@ -59,6 +59,7 @@ export function initRenamer(hooks) {
     progressFill: $('#rnProgressFill'),
     progressText: $('#rnProgressText'),
     hint: $('#rnHint'),
+    quotaInfo: $('#rnQuotaInfo'),
     lightbox: $('#rnLightbox'),
     lightboxImg: $('#rnLightboxImg'),
     lightboxCaption: $('#rnLightboxCaption'),
@@ -67,6 +68,32 @@ export function initRenamer(hooks) {
 
   const state = { items: [], exported: null, busy: false, nextId: 1, drag: null };
   let noticeTimer = 0;
+  let downloadPulseTimer = 0;
+
+  function highlightDownload() {
+    const btn = el.downloadBtn;
+    if (!btn || btn.disabled) return;
+    btn.classList.remove('is-pulse');
+    void btn.offsetWidth;
+    btn.classList.add('is-pulse');
+    clearTimeout(downloadPulseTimer);
+    downloadPulseTimer = setTimeout(() => btn.classList.remove('is-pulse'), 4000);
+    try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) { /* abaikan */ }
+  }
+
+  // Hitung jatah yang akan dipakai bila hasil ini di-download (belum dikurangi).
+  function pendingCharge(ex) {
+    if (!ex) return 0;
+    if (ex.kind === 'zip') return ex.billed ? 0 : ex.count || 0;
+    if (!ex.files || !ex.files.length) return 0;
+    if (!ex.billedIds) ex.billedIds = new Set();
+    let n = 0;
+    ex.files.forEach((f, index) => {
+      const key = f.itemId != null ? `i${f.itemId}` : `x${index}`;
+      if (!ex.billedIds.has(key)) n += 1;
+    });
+    return n;
+  }
 
   /* ================= Pengaturan ================= */
 
@@ -186,6 +213,21 @@ export function initRenamer(hooks) {
     }
     el.hint.textContent = hint;
     el.hint.hidden = busy;
+
+    if (el.quotaInfo) {
+      const need = pendingCharge(ex);
+      if (!ex) {
+        el.quotaInfo.hidden = true;
+        el.quotaInfo.textContent = '';
+      } else {
+        const left = getRemaining();
+        el.quotaInfo.hidden = false;
+        el.quotaInfo.textContent =
+          need > 0
+            ? `Download ini memakai ${need} jatah. Sisa jatah gratis bulan ini: ${left} foto.`
+            : `Sisa jatah gratis bulan ini: ${left} foto.`;
+      }
+    }
 
     setStep('/renamer', ex ? 3 : total ? 2 : 1);
   }
@@ -527,6 +569,7 @@ export function initRenamer(hooks) {
       state.busy = false;
       render();
       updateState();
+      if (state.exported) highlightDownload();
     }
   }
 
@@ -555,6 +598,7 @@ export function initRenamer(hooks) {
   async function downloadResult() {
     const ex = state.exported;
     if (!ex || state.busy) return;
+    el.downloadBtn.classList.remove('is-pulse');
     if (ex.kind === 'zip') {
       triggerDownload(ex.url, ex.name);
       chargeExport(ex);
@@ -570,6 +614,7 @@ export function initRenamer(hooks) {
   function downloadOne(itemId) {
     const ex = state.exported;
     if (!ex || ex.kind !== 'files' || state.busy) return;
+    el.downloadBtn.classList.remove('is-pulse');
     const f = ex.files.find((x) => String(x.itemId) === String(itemId));
     if (f) {
       triggerDownload(f.url, f.name);
