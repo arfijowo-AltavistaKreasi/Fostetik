@@ -472,6 +472,11 @@ body.drawer-open { overflow: hidden; }
   line-height: 1.15;
   color: var(--black);
 }
+/* Warna judul tiap aplikasi */
+[data-page="resize"] .app-head h1 { color: #1E3A8A; } /* biru tua */
+[data-page="watermark"] .app-head h1 { color: #4C1D95; } /* purple tua */
+[data-page="pdf"] .app-head h1 { color: var(--burgundy); } /* burgundy */
+[data-page="renamer"] .app-head h1 { color: #14532D; } /* hijau tua */
 .app-sub {
   margin: 0.5rem 0 0;
   max-width: 62ch;
