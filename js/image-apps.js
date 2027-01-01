@@ -839,6 +839,7 @@ export function initImageApps(hooks) {
           type: 'compress',
           format,
           quality: clampInt(els.quality.value, 30, 85, 85) / 100,
+          maxBytes: Math.max(0, Math.round(Number(els.target.value) || 0)),
         };
       },
       validate: (job) => {
@@ -847,23 +848,32 @@ export function initImageApps(hooks) {
       },
       extraUpdate: () => {
         const job = app.readJob();
-        els.quality.disabled = app.state.busy || job.format === 'png';
-        els.qualityNum.disabled = app.state.busy || job.format === 'png';
-        els.qualityHint.textContent =
-          job.format === 'png'
-            ? 'PNG tidak memakai slider kualitas. Ukuran file PNG mengikuti isi fotonya.'
-            : 'Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.';
+        const png = job.format === 'png';
+        els.quality.disabled = app.state.busy || png;
+        els.qualityNum.disabled = app.state.busy || png;
+        els.target.disabled = app.state.busy || png;
+        els.qualityHint.textContent = png
+          ? 'PNG tidak memakai slider kualitas. Ukuran file PNG mengikuti isi fotonya.'
+          : 'Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.';
+        els.targetHint.textContent = png
+          ? 'Target ukuran tidak berlaku untuk PNG. Pilih JPG atau WebP untuk memakai target.'
+          : job.maxBytes > 0
+            ? 'Kualitas JPG/WebP diturunkan otomatis sampai file di bawah target.'
+            : 'Pilih target bila ingin file otomatis di bawah ukuran tertentu. Berlaku untuk JPG dan WebP.';
       },
     };
     app.els.quality = $('#cmpQuality');
     app.els.qualityNum = $('#cmpQualityNum');
     app.els.qualityValue = $('#cmpQualityValue');
     app.els.qualityHint = $('#cmpQualityHint');
+    app.els.target = $('#cmpTarget');
+    app.els.targetHint = $('#cmpTargetHint');
 
     const saveSettings = () =>
       savePrefs('compress', {
         quality: clampInt(app.els.quality.value, 30, 85, 85),
         format: (($('input[name="cmpFormat"]:checked') || {}).value) || 'jpg',
+        target: app.els.target.value,
         package: readPackage('cmp'),
       });
 
@@ -878,6 +888,7 @@ export function initImageApps(hooks) {
       }
       const fmt = saved.format && $(`input[name="cmpFormat"][value="${saved.format}"]`);
       if (fmt) fmt.checked = true;
+      if (saved.target && $(`#cmpTarget option[value="${saved.target}"]`)) app.els.target.value = saved.target;
       const pkg = saved.package && $(`input[name="cmpPackage"][value="${saved.package}"]`);
       if (pkg) pkg.checked = true;
     }
@@ -945,12 +956,14 @@ export function initImageApps(hooks) {
           width = PRESETS[size].width;
           height = PRESETS[size].height;
         }
+        const shape = els.shape && els.shape.value === 'circle' ? 'circle' : 'square';
         return {
           type: 'resize',
           size,
           width,
           height,
-          ratio: els.ratio.value || 'free',
+          ratio: shape === 'circle' ? '1:1' : els.ratio.value || 'free',
+          shape,
         };
       },
       validate: (job) => {
@@ -974,8 +987,13 @@ export function initImageApps(hooks) {
       extraUpdate: () => {
         const job = app.readJob();
         const multi = els.multi.checked;
+        const circle = job.shape === 'circle';
         els.customRow.hidden = job.size !== 'custom';
         for (const input of els.packageInputs) input.disabled = app.state.busy || multi;
+        els.ratio.disabled = app.state.busy || circle;
+        els.shapeHint.textContent = circle
+          ? 'Foto dipotong bulat dan selalu 1:1. Hasil disimpan sebagai PNG agar sudut transparan.'
+          : 'Pilih Bulat untuk foto profil toko dengan sudut transparan.';
         els.packageHint.textContent = multi
           ? 'Multi-ukuran selalu dikemas dalam satu ZIP dengan folder terpisah.'
           : 'ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.';
@@ -992,6 +1010,8 @@ export function initImageApps(hooks) {
     app.els.width = $('#rszWidth');
     app.els.height = $('#rszHeight');
     app.els.ratio = $('#rszRatio');
+    app.els.shape = $('#rszShape');
+    app.els.shapeHint = $('#rszShapeHint');
     app.els.presetHint = $('#rszPresetHint');
     app.els.multi = $('#rszMulti');
     app.els.packageHint = $('#rszPackageHint');
@@ -1016,24 +1036,37 @@ export function initImageApps(hooks) {
         width: els.width.value,
         height: els.height.value,
         ratio: els.ratio.value,
+        shape: els.shape.value,
         package: readPackage('rsz'),
         multi: els.multi.checked,
       });
 
     const saved = loadPrefs('resize');
     if (saved) {
-      if (['original', 'square', 'shopee', 'tokopedia', 'tiktok', 'whatsapp', 'instagram', 'custom'].includes(saved.preset)) {
+      if (['original', 'square', 'shopee', 'tokopedia', 'tiktok', 'whatsapp', 'instagram', 'profil', 'banner', 'custom'].includes(saved.preset)) {
         els.preset.value = saved.preset;
       }
       if (saved.width) els.width.value = saved.width;
       if (saved.height) els.height.value = saved.height;
       if (['free', '1:1', '4:5', '16:9'].includes(saved.ratio)) els.ratio.value = saved.ratio;
+      if (saved.shape === 'circle' || saved.shape === 'square') els.shape.value = saved.shape;
       const pkg = saved.package && $(`input[name="rszPackage"][value="${saved.package}"]`);
       if (pkg) pkg.checked = true;
       els.multi.checked = Boolean(saved.multi);
     }
 
-    els.settings.addEventListener('change', () => {
+    els.settings.addEventListener('change', (e) => {
+      if (e.target === app.els.preset) {
+        if (els.preset.value === 'profil') {
+          els.shape.value = 'circle';
+          els.ratio.value = '1:1';
+        } else if (els.preset.value !== 'custom' && els.shape.value === 'circle') {
+          els.shape.value = 'square';
+        }
+      }
+      if (e.target === app.els.shape && els.shape.value === 'circle') {
+        els.ratio.value = '1:1';
+      }
       saveSettings();
       invalidate(app);
       app.render();
@@ -1204,8 +1237,156 @@ export function initImageApps(hooks) {
       update(app);
     };
 
+    // Kecilkan logo ke data URL agar tersimpan di perangkat dan ikut masuk preset.
+    const logoToDataUrl = (srcImg) => {
+      const max = 512;
+      const iw = srcImg.naturalWidth || 1;
+      const ih = srcImg.naturalHeight || 1;
+      const scale = Math.min(1, max / Math.max(iw, ih));
+      const w = Math.max(1, Math.round(iw * scale));
+      const h = Math.max(1, Math.round(ih * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.drawImage(srcImg, 0, 0, w, h);
+      let data = '';
+      try { data = canvas.toDataURL('image/webp', 0.9); } catch (_) { /* abaikan */ }
+      if (!data || !/^data:image\/webp/i.test(data)) {
+        try { data = canvas.toDataURL('image/png'); } catch (_) { return null; }
+      }
+      return data && data.length <= 700000 ? data : null;
+    };
+
+    /* ===== Preset watermark tersimpan ===== */
+    const PRESET_KEY = 'watermark-presets';
+    const presetRaw = loadPrefs(PRESET_KEY);
+    let presets = presetRaw && Array.isArray(presetRaw.list)
+      ? presetRaw.list.filter((p) => p && typeof p === 'object' && typeof p.name === 'string')
+      : [];
+    const presetSelect = $('#watPreset');
+    const presetSaveBtn = $('#watPresetSave');
+    const presetDeleteBtn = $('#watPresetDelete');
+
+    const renderPresetOptions = (selected) => {
+      presetSelect.innerHTML =
+        '<option value="">— Pilih preset —</option>' +
+        presets.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
+      const idx = presets.findIndex((p) => p.name === selected);
+      presetSelect.value = idx >= 0 ? String(idx) : '';
+      presetDeleteBtn.disabled = !presetSelect.value;
+    };
+
+    const watermarkSnapshot = (name) => ({
+      name,
+      textOn: app.els.textOn.checked,
+      text: app.els.text.value,
+      color: app.els.color.value,
+      textPos: (($('input[name="watTextPos"]:checked') || {}).value) || 'br',
+      textSize: app.els.textSize.value,
+      textOpacity: app.els.textOpacity.value,
+      logoOn: app.els.logoOn.checked,
+      logoPos: (($('input[name="watLogoPos"]:checked') || {}).value) || 'br',
+      logoSize: app.els.logoSize.value,
+      logoOpacity: app.els.logoOpacity.value,
+      logoData: app.state.logoData || null,
+      logoName: app.state.logoName || '',
+    });
+
+    const showLogoPreview = (url, name) => {
+      const previewImg = $('img', els.logoPreview);
+      const previewName = $('span', els.logoPreview);
+      if (previewImg) previewImg.src = url;
+      if (previewName) previewName.textContent = name;
+      els.logoPreview.hidden = false;
+      els.logoBtn.textContent = 'Ganti Logo';
+    };
+
+    const applyPreset = (p) => {
+      if (!p) return;
+      app.els.textOn.checked = Boolean(p.textOn);
+      if (typeof p.text === 'string') app.els.text.value = p.text;
+      if (/^#[0-9a-f]{6}$/i.test(p.color || '')) app.els.color.value = p.color;
+      const tp = p.textPos && $(`input[name="watTextPos"][value="${p.textPos}"]`);
+      if (tp) tp.checked = true;
+      if (p.textSize) app.els.textSize.value = p.textSize;
+      if (p.textOpacity) app.els.textOpacity.value = p.textOpacity;
+      app.els.logoOn.checked = Boolean(p.logoOn);
+      const lp = p.logoPos && $(`input[name="watLogoPos"][value="${p.logoPos}"]`);
+      if (lp) lp.checked = true;
+      if (p.logoSize) app.els.logoSize.value = p.logoSize;
+      if (p.logoOpacity) app.els.logoOpacity.value = p.logoOpacity;
+      if (p.logoData && /^data:image\//i.test(p.logoData)) {
+        const img = new Image();
+        img.onload = () => {
+          if (app.state.logo && /^blob:/.test(app.state.logo.url || '')) URL.revokeObjectURL(app.state.logo.url);
+          const logoName = p.logoName || 'logo';
+          app.state.logo = { img, w: img.naturalWidth, h: img.naturalHeight, url: p.logoData, name: logoName };
+          app.state.logoData = p.logoData;
+          app.state.logoName = logoName;
+          showLogoPreview(p.logoData, logoName);
+          clearNotice(app);
+          sync();
+        };
+        img.src = p.logoData;
+      } else {
+        clearNotice(app);
+        sync();
+      }
+    };
+
+    renderPresetOptions('');
+    presetSelect.addEventListener('change', () => {
+      presetDeleteBtn.disabled = !presetSelect.value;
+      if (presetSelect.value === '') return;
+      const p = presets[Number(presetSelect.value)];
+      if (p) {
+        applyPreset(p);
+        showToast(`Preset "${p.name}" dipakai.`);
+      }
+    });
+    presetSaveBtn.addEventListener('click', () => {
+      if (app.state.busy) return;
+      const job = app.readJob();
+      const problem = app.validate(job);
+      if (problem) {
+        showToast(problem);
+        return;
+      }
+      const def = String(app.els.text.value || '').trim().slice(0, 30) || 'Watermark';
+      const raw = window.prompt('Nama preset watermark:', def);
+      if (raw === null) return;
+      const name = String(raw).trim().slice(0, 40) || def;
+      const snap = watermarkSnapshot(name);
+      const idx = presets.findIndex((p) => String(p.name).toLowerCase() === name.toLowerCase());
+      if (idx >= 0) {
+        presets[idx] = snap;
+      } else {
+        if (presets.length >= 8) {
+          showToast('Maksimal 8 preset tersimpan. Hapus salah satu dulu.');
+          return;
+        }
+        presets.push(snap);
+      }
+      savePrefs(PRESET_KEY, { list: presets });
+      renderPresetOptions(name);
+      showToast(`Preset "${name}" tersimpan.`);
+    });
+    presetDeleteBtn.addEventListener('click', () => {
+      if (app.state.busy || presetSelect.value === '') return;
+      const i = Number(presetSelect.value);
+      const p = presets[i];
+      if (!p) return;
+      if (!window.confirm(`Hapus preset "${p.name}"?`)) return;
+      presets.splice(i, 1);
+      savePrefs(PRESET_KEY, { list: presets });
+      renderPresetOptions('');
+      showToast('Preset dihapus.');
+    });
+
     els.settings.addEventListener('change', (e) => {
-      if (e.target === app.els.logoInput) return;
+      if (e.target === app.els.logoInput || e.target === presetSelect) return;
       sync();
     });
     els.settings.addEventListener('input', (e) => {
@@ -1229,28 +1410,15 @@ export function initImageApps(hooks) {
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
-        if (app.state.logo) URL.revokeObjectURL(app.state.logo.url);
+        if (app.state.logo && /^blob:/.test(app.state.logo.url || '')) URL.revokeObjectURL(app.state.logo.url);
         app.state.logo = { img, w: img.naturalWidth, h: img.naturalHeight, url, name: file.name };
-        app.state.logoData = null;
+        // Simpan logo kecil sebagai data URL agar ikut tersimpan dan bisa masuk preset.
+        app.state.logoData = logoToDataUrl(img);
         app.state.logoName = file.name;
-        const previewImg = $('img', els.logoPreview);
-        const previewName = $('span', els.logoPreview);
-        if (previewImg) previewImg.src = url;
-        if (previewName) previewName.textContent = file.name;
-        els.logoPreview.hidden = false;
-        els.logoBtn.textContent = 'Ganti Logo';
+        showLogoPreview(url, file.name);
         els.logoOn.checked = true;
         clearNotice(app);
         sync();
-        // Simpan logo kecil sebagai data URL agar ikut tersimpan sebagai pengaturan terakhir.
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === 'string' && reader.result.length <= 600000) {
-            app.state.logoData = reader.result;
-            saveSettings();
-          }
-        };
-        reader.readAsDataURL(file);
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);

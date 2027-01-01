@@ -255,6 +255,20 @@
                 <p class="field__hint" id="cmpQualityHint">Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.</p>
               </div>
               <div class="field">
+                <label class="field__label" for="cmpTarget">Target ukuran file</label>
+                <div class="select-wrap">
+                  <select id="cmpTarget" class="input">
+                    <option value="0" selected>Tanpa target (pakai kualitas di atas)</option>
+                    <option value="2000000">Di bawah 2 MB</option>
+                    <option value="1000000">Di bawah 1 MB</option>
+                    <option value="500000">Di bawah 500 KB</option>
+                    <option value="200000">Di bawah 200 KB</option>
+                    <option value="100000">Di bawah 100 KB</option>
+                  </select>
+                </div>
+                <p class="field__hint" id="cmpTargetHint">Pilih target bila ingin file otomatis di bawah ukuran tertentu. Berlaku untuk JPG dan WebP.</p>
+              </div>
+              <div class="field">
                 <span class="field__label" id="cmpFormatLabel">Format hasil</span>
                 <div class="segmented" role="radiogroup" aria-labelledby="cmpFormatLabel">
                   <label><input type="radio" name="cmpFormat" value="jpg" checked><span>JPG</span></label>
@@ -372,6 +386,8 @@
                     <option value="tiktok">TikTok Shop · 1:1 · 1080 × 1080</option>
                     <option value="whatsapp">WhatsApp Status · 9:16 · 1080 × 1920</option>
                     <option value="instagram">Instagram · 4:5 · 1080 × 1350</option>
+                    <option value="profil">Foto Profil Toko · Bulat · 1000 × 1000</option>
+                    <option value="banner">Banner Toko · 3:1 · 1200 × 400</option>
                     <option value="custom">Ukuran custom</option>
                   </select>
                 </div>
@@ -398,6 +414,16 @@
                   </select>
                 </div>
                 <p class="field__hint">Potongan diambil dari tengah foto. Bila ukuran hasil juga dipilih, foto mengisi bingkai tanpa gepeng.</p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="rszShape">Bentuk potongan</label>
+                <div class="select-wrap">
+                  <select id="rszShape" class="input">
+                    <option value="square" selected>Persegi / kotak biasa</option>
+                    <option value="circle">Bulat · foto profil toko</option>
+                  </select>
+                </div>
+                <p class="field__hint" id="rszShapeHint">Potongan bulat selalu 1:1 dan disimpan sebagai PNG agar sudut transparan.</p>
               </div>
               <div class="field">
                 <span class="field__label" id="rszPackageLabel">Kemasan hasil</span>
@@ -502,6 +528,19 @@
               <p class="preview-card__status" id="watPreviewStatus"></p>
             </div>
             <fieldset class="settings__fieldset" id="watFieldset">
+              <div class="field">
+                <label class="field__label" for="watPreset">Preset watermark</label>
+                <div class="preset-row">
+                  <div class="select-wrap">
+                    <select id="watPreset" class="input">
+                      <option value="">— Pilih preset —</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn--ghost btn--sm" id="watPresetSave">Simpan Preset</button>
+                  <button type="button" class="btn btn--ghost-danger btn--sm" id="watPresetDelete" disabled>Hapus</button>
+                </div>
+                <p class="field__hint">Simpan teks, posisi, warna, ukuran, dan logo. Preset bisa dipakai lagi kapan saja untuk semua foto.</p>
+              </div>
               <div class="field">
                 <label class="check"><input type="checkbox" id="watTextOn" checked><span>Watermark tulisan</span></label>
                 <div class="field__sub" id="watTextFields">

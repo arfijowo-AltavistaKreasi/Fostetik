@@ -724,6 +724,9 @@ body.drawer-open { overflow: hidden; }
 
 .wm-options { gap: 0.7rem; }
 .logo-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.preset-row .select-wrap { flex: 1 1 160px; min-width: 0; }
+.preset-row .btn { flex: 0 0 auto; }
 .logo-picker__preview {
   display: flex;
   align-items: center;

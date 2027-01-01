@@ -8,7 +8,15 @@ export const PRESETS = {
   tiktok: { width: 1080, height: 1080 },
   whatsapp: { width: 1080, height: 1920 },
   instagram: { width: 1080, height: 1350 },
+  profil: { width: 1000, height: 1000 },
+  banner: { width: 1200, height: 400 },
 };
+
+function sizeLabel(bytes) {
+  return bytes >= 1000000
+    ? `${(bytes / 1000000).toLocaleString('id-ID')} MB`
+    : `${Math.round(bytes / 1000)} KB`;
+}
 
 export const RATIOS = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9 };
 
@@ -193,9 +201,17 @@ export async function processJob(item, index, job) {
       mime = MIME[format];
       quality = format === 'png' ? undefined : job.quality;
     } else if (job.type === 'resize') {
-      quality = info.mime === 'image/png' ? undefined : 0.92;
-      const hasRatio = Boolean(job.ratio && job.ratio !== 'free' && RATIOS[job.ratio]);
-      srcBox = cropBox(sw, sh, job.ratio);
+      const circle = job.shape === 'circle';
+      const ratioKey = circle ? '1:1' : job.ratio;
+      if (circle) {
+        // Potongan bulat butuh sudut transparan, jadi hasil disimpan sebagai PNG.
+        mime = 'image/png';
+        quality = undefined;
+      } else {
+        quality = info.mime === 'image/png' ? undefined : 0.92;
+      }
+      const hasRatio = Boolean(ratioKey && ratioKey !== 'free' && RATIOS[ratioKey]);
+      srcBox = cropBox(sw, sh, ratioKey);
       if (job.size === 'original') {
         tw = Math.max(1, Math.round(srcBox.w));
         th = Math.max(1, Math.round(srcBox.h));
@@ -203,6 +219,11 @@ export async function processJob(item, index, job) {
       } else {
         tw = Math.max(1, Math.round(job.width));
         th = Math.max(1, Math.round(job.height));
+        if (circle && tw !== th) {
+          const side = Math.min(tw, th);
+          tw = side;
+          th = side;
+        }
         if (hasRatio) {
           // Rasio crop dipilih: potongan ditaruh utuh di tengah bingkai tanpa gepeng.
           const scale = Math.min(tw / srcBox.w, th / srcBox.h);
@@ -252,11 +273,48 @@ export async function processJob(item, index, job) {
       drawTextWatermark(ctx, tw, th, job);
     }
 
+    if (job.type === 'resize' && job.shape === 'circle') {
+      // Buang bagian di luar lingkaran agar sudutnya transparan.
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.beginPath();
+      ctx.ellipse(tw / 2, th / 2, tw / 2, th / 2, 0, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#000000';
+      ctx.fill();
+      ctx.restore();
+    }
+
     let blob = await canvasBlob(canvas, mime, quality);
     let note = '';
 
     if (job.type === 'compress' && (format === 'webp') && blob.type !== 'image/webp') {
       throw new Error('Perangkat ini belum bisa mengubah ke WebP. Pilih JPG atau PNG ya.');
+    }
+
+    // Kompresi dengan target ukuran: cari kualitas tertinggi yang masih di bawah target.
+    const maxBytes = job.type === 'compress' ? Math.round(Number(job.maxBytes) || 0) : 0;
+    if (maxBytes > 0 && mime !== 'image/png' && blob.size > maxBytes) {
+      let best = null;
+      let lo = 0.2;
+      let hi = Math.max(lo, Math.min(0.85, Number(job.quality) || 0.85));
+      for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        const b = await canvasBlob(canvas, mime, mid);
+        if (b.size <= maxBytes) {
+          best = b;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      if (best) {
+        blob = best;
+        note = `Kualitas diturunkan otomatis agar file di bawah ${sizeLabel(maxBytes)}.`;
+      } else {
+        blob = await canvasBlob(canvas, mime, 0.2);
+        note = `Belum bisa di bawah ${sizeLabel(maxBytes)} di kualitas terendah. Coba format WebP atau foto yang lebih kecil.`;
+      }
     }
 
     // Bila format sama dan hasil justru lebih besar, pakai file asli agar file tidak membengkak.
@@ -267,7 +325,7 @@ export async function processJob(item, index, job) {
 
     const pad = String(index + 1).padStart(3, '0');
     const prefix = job.type === 'compress' ? 'kompresi' : job.type === 'resize' ? 'resize' : 'watermark';
-    const outExt = job.type === 'compress' ? format : info.ext;
+    const outExt = job.type === 'compress' ? format : job.type === 'resize' ? (mime === 'image/png' ? 'png' : info.ext) : info.ext;
     const name = `${prefix}-${pad}.${outExt}`;
 
     return {
