@@ -1,5 +1,5 @@
 // Service worker FOSTETIK: simpan semua file inti agar aplikasi bisa dibuka tanpa internet.
-const CACHE = 'fostetik-v9';
+const CACHE = 'fostetik-v10';
 
 const CORE = [
   '/',
@@ -10,6 +10,7 @@ const CORE = [
   '/js/zip.js',
   '/js/pdf.js',
   '/js/quota.js',
+  '/js/prefs.js',
   '/js/renamer.js',
   '/js/renamer-ui.js',
   '/js/image-apps.js',

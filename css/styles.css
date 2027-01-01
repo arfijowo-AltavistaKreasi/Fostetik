@@ -760,6 +760,56 @@ body.drawer-open { overflow: hidden; }
 .privacy-note p { margin: 0; }
 .privacy-note strong { color: var(--ink); }
 
+/* ===== Pratinjau sebelum-sesudah ===== */
+
+.preview-card {
+  margin: 0 0 1.1rem;
+  padding: 0.75rem;
+  background: var(--cream);
+  border: 1px solid #EFE5D3;
+  border-radius: 14px;
+}
+.preview-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.6rem;
+  margin-bottom: 0.55rem;
+}
+.preview-card__meta { font-size: 0.72rem; font-weight: 700; color: var(--burgundy); }
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.preview-frame {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid #E3D8C4;
+  border-radius: 10px;
+  background: var(--white);
+  overflow: hidden;
+}
+.preview-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #F4EEE3;
+}
+.preview-frame figcaption {
+  padding: 0.28rem 0.4rem;
+  border-top: 1px solid #EFE5D3;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+}
+.preview-card__status { margin: 0.5rem 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+
 /* ===== Upload & daftar foto ===== */
 
 .dropzone {

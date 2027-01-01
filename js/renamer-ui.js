@@ -2,6 +2,7 @@
 import { isSupportedImage, planNames } from './renamer.js';
 import { makeZip } from './zip.js';
 import { PLAN, checkBatch, consume } from './quota.js';
+import { loadPrefs, savePrefs } from './prefs.js';
 
 const ICON_TRASH =
   '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.8 4.2h10.4M6.2 4.2V2.9c0-.4.3-.7.7-.7h2.2c.4 0 .7.3.7.7v1.3M4.2 4.2l.6 8.5c0 .6.5 1 1 1h4.4c.5 0 1-.4 1-1l.6-8.5M6.6 6.8v4.4M9.4 6.8v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -80,6 +81,37 @@ export function initRenamer(hooks) {
 
   function syncControls() {
     // Tidak ada pilihan format: hasil selalu mengikuti format asli file.
+  }
+
+  function saveSettings() {
+    const opts = readOptions();
+    savePrefs('renamer', {
+      prefix: opts.prefix,
+      start: opts.start,
+      digits: opts.digits,
+      suffix: opts.suffix,
+      seo: opts.seo,
+      package: readPackage(),
+      dndOn: el.dndOn.checked,
+    });
+  }
+
+  function restoreSettings() {
+    const saved = loadPrefs('renamer');
+    if (!saved) return;
+    if (typeof saved.prefix === 'string') el.prefix.value = saved.prefix;
+    if (saved.start !== undefined && saved.start !== null && saved.start !== '') el.start.value = saved.start;
+    if (saved.digits !== undefined) {
+      const hasOption = Array.from(el.digits.options).some((o) => o.value === String(saved.digits));
+      if (hasOption) el.digits.value = String(saved.digits);
+    }
+    if (typeof saved.suffix === 'string') el.suffix.value = saved.suffix;
+    if (typeof saved.seo === 'boolean') el.seo.checked = saved.seo;
+    if (saved.package) {
+      const pkg = $(`input[name="rnPackage"][value="${saved.package}"]`);
+      if (pkg) pkg.checked = true;
+    }
+    if (typeof saved.dndOn === 'boolean') el.dndOn.checked = saved.dndOn;
   }
 
   /* ================= Status & tampilan ================= */
@@ -499,6 +531,7 @@ export function initRenamer(hooks) {
   /* ================= Event ================= */
 
   function onSettingsChange(e) {
+    saveSettings();
     if (e && e.target && e.target.name === 'rnPackage') {
       revokeExport();
       resetProgress();
@@ -561,6 +594,7 @@ export function initRenamer(hooks) {
   el.clearBtn.addEventListener('click', clearAll);
   el.dndOn.addEventListener('change', () => {
     el.list.classList.toggle('is-dnd-off', !el.dndOn.checked);
+    saveSettings();
   });
   el.sortName.addEventListener('click', () => sortItems('name'));
   el.sortTime.addEventListener('click', () => sortItems('time'));
@@ -599,6 +633,7 @@ export function initRenamer(hooks) {
 
   /* ================= Mulai ================= */
 
+  restoreSettings();
   syncControls();
   render();
   updateState();

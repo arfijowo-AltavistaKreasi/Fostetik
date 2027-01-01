@@ -4,6 +4,7 @@ import { processJob, photoInfo, PRESETS } from './processor.js';
 import { makeZip } from './zip.js';
 import { makePdf } from './pdf.js';
 import { PLAN, checkBatch, consume } from './quota.js';
+import { loadPrefs, savePrefs } from './prefs.js';
 
 const ICON_DOWNLOAD =
   '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M2.5 12.8v.7c0 .4.3.7.7.7h9.6c.4 0 .7-.3.7-.7v-.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -56,6 +57,11 @@ export function initImageApps(hooks) {
       progressFill: id('ProgressFill'),
       progressText: id('ProgressText'),
       hint: id('Hint'),
+      preview: id('Preview'),
+      previewMeta: id('PreviewMeta'),
+      previewBefore: id('PreviewBefore'),
+      previewAfter: id('PreviewAfter'),
+      previewStatus: id('PreviewStatus'),
     };
   }
 
@@ -271,9 +277,13 @@ export function initImageApps(hooks) {
   function cardHTML(item, app) {
     const busy = app.state.busy;
     const done = item.status === 'done' && item.result;
+    const isMulti = Boolean(done && item.result.multi);
+    const canItemDownload = Boolean(done && item.result.url && !busy);
     const sizeLine = `${item.width && item.height ? `${item.width}×${item.height} · ` : ''}${formatBytes(item.size)}`;
     const resultLine = done
-      ? `<p class="photo-card__result">${esc(item.result.name)} · ${item.result.width}×${item.result.height}</p>
+      ? isMulti
+        ? `<p class="photo-card__result">${item.result.count} versi siap di ZIP · Shopee, Tokopedia, TikTok Shop</p>`
+        : `<p class="photo-card__result">${esc(item.result.name)} · ${item.result.width}×${item.result.height}</p>
          <p class="photo-card__compare">Sebelum ${formatBytes(item.size)} → Sesudah ${formatBytes(item.result.size)}</p>
          ${item.result.note ? `<p class="photo-card__note">${esc(item.result.note)}</p>` : ''}`
       : '';
@@ -294,7 +304,7 @@ export function initImageApps(hooks) {
         ${resultLine}${errorLine}
       </div>
       <div class="photo-card__actions">
-        <button type="button" class="card-btn card-btn--download" data-action="dl" ${done && !busy ? '' : 'disabled'}>${ICON_DOWNLOAD} Download</button>
+        <button type="button" class="card-btn card-btn--download" data-action="dl" ${canItemDownload ? '' : 'disabled'}>${ICON_DOWNLOAD} Download</button>
         <button type="button" class="card-btn card-btn--delete" data-action="del" ${busy ? 'disabled' : ''}>${ICON_TRASH} Hapus</button>
       </div>`;
   }
@@ -389,9 +399,66 @@ export function initImageApps(hooks) {
     setStep(app.route, step);
   }
 
+  function updatePreview(app) {
+    const els = app.els;
+    const box = els.preview;
+    if (!box) return;
+    if (!app.preview) app.preview = { timer: 0, token: 0, url: null, itemId: null };
+    const p = app.preview;
+    const first = app.state.items[0];
+    if (!first || app.state.busy) {
+      box.hidden = true;
+      clearTimeout(p.timer);
+      p.token += 1;
+      return;
+    }
+    box.hidden = false;
+    if (p.itemId !== first.id) {
+      els.previewBefore.src = first.origUrl;
+      p.itemId = first.id;
+    }
+    const job = app.getPreviewJob ? app.getPreviewJob() : app.readJob ? app.readJob() : null;
+    const problem = !job ? 'Pratinjau belum tersedia.' : app.validate ? app.validate(job) : null;
+    if (problem) {
+      clearTimeout(p.timer);
+      p.token += 1;
+      els.previewAfter.removeAttribute('src');
+      els.previewMeta.textContent = '';
+      els.previewStatus.textContent = problem;
+      return;
+    }
+    clearTimeout(p.timer);
+    const token = ++p.token;
+    els.previewStatus.textContent = 'Menyiapkan pratinjau…';
+    p.timer = setTimeout(async () => {
+      try {
+        if (job.type === 'watermark' && document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (_) { /* abaikan */ }
+        }
+        const res = await processJob({ file: first.file, name: first.name }, 0, job);
+        if (token !== p.token) { URL.revokeObjectURL(res.url); return; }
+        if (p.url) URL.revokeObjectURL(p.url);
+        p.url = res.url;
+        els.previewAfter.src = res.url;
+        els.previewMeta.textContent = `${res.width}×${res.height} · ${formatBytes(res.size)}`;
+        els.previewStatus.textContent = res.note
+          ? res.note
+          : job.type === 'resize' && app.isMulti && app.isMulti()
+            ? 'Pratinjau versi Shopee. Hasil akhir berisi 3 ukuran dalam satu ZIP.'
+            : 'Pratinjau memakai foto pertama. Hasil asli mengikuti semua foto.';
+      } catch (err) {
+        if (token !== p.token) return;
+        els.previewAfter.removeAttribute('src');
+        els.previewMeta.textContent = '';
+        els.previewStatus.textContent = (err && err.message) || 'Pratinjau belum bisa dibuat. Coba ubah pengaturan.';
+      }
+    }, 180);
+  }
+
   function update(app) {
     updateCommon(app);
     if (app.extraUpdate) app.extraUpdate();
+    if (app.els.preview) updatePreview(app);
   }
 
   async function runProcess(app) {
@@ -466,6 +533,79 @@ export function initImageApps(hooks) {
           clearNotice(app);
           showNotice(app, (err && err.message) || 'PDF gagal dibuat. Coba lagi ya.');
           showToast((err && err.message) || 'PDF gagal dibuat. Coba lagi ya.');
+        }
+      } else if (app.multiMarkets && app.multiMarkets()) {
+        // Ekspor multi-ukuran: tiap foto dibuat versi Shopee, Tokopedia, dan TikTok Shop.
+        const markets = app.multiMarkets();
+        const totalSteps = total * markets.length;
+        const files = [];
+        const successByItem = new Map();
+        const errorByItem = new Map();
+        let step = 0;
+        for (const market of markets) {
+          for (let i = 0; i < total; i++) {
+            const item = items[i];
+            item.status = 'processing';
+            app.render();
+            setProgress(app, step, totalSteps, `Memproses ${market.label} ${i + 1} dari ${total} foto… (${item.name})`);
+            await nextFrame();
+            try {
+              const result = await processJob(
+                { file: item.file, name: item.name },
+                i,
+                { type: 'resize', size: market.key, width: market.width, height: market.height, ratio: 'free' }
+              );
+              files.push({ itemId: item.id, name: `${market.folder}/${result.name}`, blob: result.blob });
+              URL.revokeObjectURL(result.url);
+              successByItem.set(item.id, (successByItem.get(item.id) || 0) + 1);
+            } catch (err) {
+              if (!errorByItem.has(item.id)) errorByItem.set(item.id, (err && err.message) || 'Foto gagal diproses. Coba lagi ya.');
+            }
+            step += 1;
+            setProgress(app, step, totalSteps, `Memproses ${step} dari ${totalSteps} langkah…`);
+          }
+        }
+        for (const item of items) {
+          const count = successByItem.get(item.id) || 0;
+          if (count > 0) {
+            item.status = 'done';
+            item.error = null;
+            item.result = { multi: true, count, width: item.width, height: item.height, size: 0, url: null, name: '', note: '' };
+            okCount += 1;
+          } else {
+            item.status = 'error';
+            item.error = errorByItem.get(item.id) || 'Foto gagal diproses. Coba lagi ya.';
+          }
+        }
+        if (okCount > 0) {
+          try {
+            setProgress(app, totalSteps, totalSteps, 'Menyusun file ZIP multi-ukuran…');
+            await nextFrame();
+            const zipBlob = await makeZip(files.map((f) => ({ name: f.name, blob: f.blob })));
+            app.state.exported = {
+              kind: 'zip',
+              name: `fostetik-multi-ukuran-${now}.zip`,
+              url: URL.createObjectURL(zipBlob),
+              blob: zipBlob,
+            };
+            setProgress(
+              app,
+              totalSteps,
+              totalSteps,
+              `Selesai. ${okCount} foto siap dalam ${files.length} file (3 ukuran).`
+            );
+          } catch (err) {
+            clearNotice(app);
+            showNotice(app, 'File ZIP gagal dibuat. Coba proses lagi ya.');
+            showToast('File ZIP gagal dibuat. Coba lagi ya.');
+          }
+        } else {
+          resetProgress(app);
+          const firstError = (items.find((it) => it.error) || {}).error;
+          if (firstError) {
+            showNotice(app, firstError);
+            showToast(firstError);
+          }
         }
       } else {
         const files = [];
@@ -549,7 +689,7 @@ export function initImageApps(hooks) {
   }
 
   function downloadOne(app, item) {
-    if (!item.result || app.state.busy) return;
+    if (!item.result || !item.result.url || app.state.busy) return;
     triggerDownload(item.result.url, item.result.name);
   }
 
@@ -607,12 +747,35 @@ export function initImageApps(hooks) {
     app.els.qualityValue = $('#cmpQualityValue');
     app.els.qualityHint = $('#cmpQualityHint');
 
+    const saveSettings = () =>
+      savePrefs('compress', {
+        quality: clampInt(app.els.quality.value, 30, 85, 85),
+        format: (($('input[name="cmpFormat"]:checked') || {}).value) || 'jpg',
+        package: readPackage('cmp'),
+      });
+
+    const saved = loadPrefs('compress');
+    if (saved) {
+      if (saved.quality !== undefined) {
+        const q = clampInt(saved.quality, 30, 85, 85);
+        app.els.quality.value = String(q);
+        app.els.qualityNum.value = String(q);
+        app.els.qualityValue.textContent = `${q}%`;
+        rangeFill(app.els.quality);
+      }
+      const fmt = saved.format && $(`input[name="cmpFormat"][value="${saved.format}"]`);
+      if (fmt) fmt.checked = true;
+      const pkg = saved.package && $(`input[name="cmpPackage"][value="${saved.package}"]`);
+      if (pkg) pkg.checked = true;
+    }
+
     const syncQuality = (source) => {
       let val = clampInt(source === 'num' ? app.els.qualityNum.value : app.els.quality.value, 30, 85, 85);
       app.els.quality.value = String(val);
       app.els.qualityNum.value = String(val);
       app.els.qualityValue.textContent = `${val}%`;
       rangeFill(app.els.quality);
+      saveSettings();
       invalidate(app);
       app.render();
       update(app);
@@ -627,6 +790,7 @@ export function initImageApps(hooks) {
 
     els.settings.addEventListener('change', (e) => {
       if (e.target === app.els.quality || e.target === app.els.qualityNum) return;
+      saveSettings();
       invalidate(app);
       app.render();
       update(app);
@@ -677,12 +841,16 @@ export function initImageApps(hooks) {
         };
       },
       validate: (job) => {
+        if (app.isMulti && app.isMulti()) return null;
         if (job.size === 'custom' && (!job.width || !job.height)) {
           return 'Isi lebar dan tinggi antara 16 sampai 8000 piksel ya.';
         }
         return null;
       },
       readyHint: (job) => {
+        if (app.isMulti && app.isMulti()) {
+          return 'Klik Proses Sekarang untuk membuat versi Shopee, Tokopedia, dan TikTok Shop dalam satu ZIP.';
+        }
         if (job.size === 'original') {
           return job.ratio === 'free'
             ? 'Klik Proses Sekarang untuk menyalin foto dengan ukuran asli.'
@@ -692,7 +860,12 @@ export function initImageApps(hooks) {
       },
       extraUpdate: () => {
         const job = app.readJob();
+        const multi = els.multi.checked;
         els.customRow.hidden = job.size !== 'custom';
+        for (const input of els.packageInputs) input.disabled = app.state.busy || multi;
+        els.packageHint.textContent = multi
+          ? 'Multi-ukuran selalu dikemas dalam satu ZIP dengan folder terpisah.'
+          : 'ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.';
         els.presetHint.textContent =
           job.size === 'original'
             ? 'Ukuran asli foto dipakai. Rasio crop tetap bisa memotong foto.'
@@ -707,14 +880,55 @@ export function initImageApps(hooks) {
     app.els.height = $('#rszHeight');
     app.els.ratio = $('#rszRatio');
     app.els.presetHint = $('#rszPresetHint');
+    app.els.multi = $('#rszMulti');
+    app.els.packageHint = $('#rszPackageHint');
+    app.els.packageInputs = $$('input[name="rszPackage"]', els.settings);
+    app.isMulti = () => els.multi.checked;
+    app.getPreviewJob = () => {
+      if (app.isMulti()) return { type: 'resize', size: 'shopee', width: 1024, height: 1024, ratio: 'free' };
+      return app.readJob();
+    };
+    app.multiMarkets = () =>
+      app.isMulti()
+        ? [
+            { key: 'shopee', folder: 'shopee', label: 'Shopee', width: 1024, height: 1024 },
+            { key: 'tokopedia', folder: 'tokopedia', label: 'Tokopedia', width: 1000, height: 1000 },
+            { key: 'tiktok-shop', folder: 'tiktok-shop', label: 'TikTok Shop', width: 1080, height: 1080 },
+          ]
+        : null;
+
+    const saveSettings = () =>
+      savePrefs('resize', {
+        preset: els.preset.value,
+        width: els.width.value,
+        height: els.height.value,
+        ratio: els.ratio.value,
+        package: readPackage('rsz'),
+        multi: els.multi.checked,
+      });
+
+    const saved = loadPrefs('resize');
+    if (saved) {
+      if (['original', 'square', 'shopee', 'tokopedia', 'tiktok', 'whatsapp', 'instagram', 'custom'].includes(saved.preset)) {
+        els.preset.value = saved.preset;
+      }
+      if (saved.width) els.width.value = saved.width;
+      if (saved.height) els.height.value = saved.height;
+      if (['free', '1:1', '4:5', '16:9'].includes(saved.ratio)) els.ratio.value = saved.ratio;
+      const pkg = saved.package && $(`input[name="rszPackage"][value="${saved.package}"]`);
+      if (pkg) pkg.checked = true;
+      els.multi.checked = Boolean(saved.multi);
+    }
 
     els.settings.addEventListener('change', () => {
+      saveSettings();
       invalidate(app);
       app.render();
       update(app);
     });
     els.settings.addEventListener('input', (e) => {
       if (e.target === app.els.width || e.target === app.els.height) {
+        saveSettings();
         invalidate(app);
         app.render();
         update(app);
@@ -819,11 +1033,60 @@ export function initImageApps(hooks) {
     app.els.logoOpacity = $('#watLogoOpacity');
     app.els.logoOpacityValue = $('#watLogoOpacityValue');
 
-    const sync = () => {
-      invalidate(app);
-      if (!app.els.textOn.checked && !app.els.logoOn.checked) {
-        // Biarkan pengaturan lain tersimpan, cukup perbarui tampilan.
+    const saveSettings = () =>
+      savePrefs('watermark', {
+        textOn: app.els.textOn.checked,
+        text: app.els.text.value,
+        color: app.els.color.value,
+        textPos: (($('input[name="watTextPos"]:checked') || {}).value) || 'br',
+        textSize: app.els.textSize.value,
+        textOpacity: app.els.textOpacity.value,
+        logoOn: app.els.logoOn.checked,
+        logoPos: (($('input[name="watLogoPos"]:checked') || {}).value) || 'br',
+        logoSize: app.els.logoSize.value,
+        logoOpacity: app.els.logoOpacity.value,
+        package: readPackage('wat'),
+        logoData: app.state.logoData || null,
+        logoName: app.state.logoName || '',
+      });
+
+    const saved = loadPrefs('watermark');
+    if (saved) {
+      if (typeof saved.textOn === 'boolean') app.els.textOn.checked = saved.textOn;
+      if (typeof saved.text === 'string') app.els.text.value = saved.text;
+      if (/^#[0-9a-f]{6}$/i.test(saved.color || '')) app.els.color.value = saved.color;
+      const tp = saved.textPos && $(`input[name="watTextPos"][value="${saved.textPos}"]`);
+      if (tp) tp.checked = true;
+      if (saved.textSize) app.els.textSize.value = saved.textSize;
+      if (saved.textOpacity) app.els.textOpacity.value = saved.textOpacity;
+      if (typeof saved.logoOn === 'boolean') app.els.logoOn.checked = saved.logoOn;
+      const lp = saved.logoPos && $(`input[name="watLogoPos"][value="${saved.logoPos}"]`);
+      if (lp) lp.checked = true;
+      if (saved.logoSize) app.els.logoSize.value = saved.logoSize;
+      if (saved.logoOpacity) app.els.logoOpacity.value = saved.logoOpacity;
+      const pkg = saved.package && $(`input[name="watPackage"][value="${saved.package}"]`);
+      if (pkg) pkg.checked = true;
+      if (saved.logoData && /^data:image\//.test(saved.logoData)) {
+        const img = new Image();
+        img.onload = () => {
+          app.state.logo = { img, w: img.naturalWidth, h: img.naturalHeight, url: saved.logoData, name: saved.logoName || 'logo' };
+          app.state.logoData = saved.logoData;
+          app.state.logoName = saved.logoName || 'logo';
+          const previewImg = $('img', app.els.logoPreview);
+          const previewName = $('span', app.els.logoPreview);
+          if (previewImg) previewImg.src = saved.logoData;
+          if (previewName) previewName.textContent = app.state.logoName;
+          app.els.logoPreview.hidden = false;
+          app.els.logoBtn.textContent = 'Ganti Logo';
+          if (!app.state.busy) update(app);
+        };
+        img.src = saved.logoData;
       }
+    }
+
+    const sync = () => {
+      saveSettings();
+      invalidate(app);
       app.render();
       update(app);
     };
@@ -855,6 +1118,8 @@ export function initImageApps(hooks) {
       img.onload = () => {
         if (app.state.logo) URL.revokeObjectURL(app.state.logo.url);
         app.state.logo = { img, w: img.naturalWidth, h: img.naturalHeight, url, name: file.name };
+        app.state.logoData = null;
+        app.state.logoName = file.name;
         const previewImg = $('img', els.logoPreview);
         const previewName = $('span', els.logoPreview);
         if (previewImg) previewImg.src = url;
@@ -864,6 +1129,15 @@ export function initImageApps(hooks) {
         els.logoOn.checked = true;
         clearNotice(app);
         sync();
+        // Simpan logo kecil sebagai data URL agar ikut tersimpan sebagai pengaturan terakhir.
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string' && reader.result.length <= 600000) {
+            app.state.logoData = reader.result;
+            saveSettings();
+          }
+        };
+        reader.readAsDataURL(file);
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
@@ -905,7 +1179,14 @@ export function initImageApps(hooks) {
       extraUpdate: () => {},
     };
 
+    const savedPdf = loadPrefs('pdf');
+    if (savedPdf && savedPdf.package) {
+      const pkg = $(`input[name="pdfPackage"][value="${savedPdf.package}"]`);
+      if (pkg) pkg.checked = true;
+    }
+
     els.settings.addEventListener('change', () => {
+      savePrefs('pdf', { package: readPackage('pdf') });
       invalidate(app);
       app.render();
       update(app);

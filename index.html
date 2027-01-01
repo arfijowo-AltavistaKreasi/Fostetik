@@ -220,6 +220,23 @@
               <p class="panel__label">Atur</p>
               <h2 class="panel__title">Atur hasil</h2>
             </div>
+            <div class="preview-card" id="cmpPreview" hidden>
+              <div class="preview-card__head">
+                <span class="field__label">Pratinjau foto pertama</span>
+                <span class="preview-card__meta" id="cmpPreviewMeta"></span>
+              </div>
+              <div class="preview-grid">
+                <figure class="preview-frame">
+                  <img id="cmpPreviewBefore" alt="Foto sebelum diatur">
+                  <figcaption>Sebelum</figcaption>
+                </figure>
+                <figure class="preview-frame">
+                  <img id="cmpPreviewAfter" alt="Foto sesudah diatur">
+                  <figcaption>Sesudah</figcaption>
+                </figure>
+              </div>
+              <p class="preview-card__status" id="cmpPreviewStatus"></p>
+            </div>
             <fieldset class="settings__fieldset" id="cmpFieldset">
               <div class="field">
                 <div class="field__top">
@@ -316,6 +333,23 @@
               <p class="panel__label">Atur</p>
               <h2 class="panel__title">Atur ukuran &amp; crop</h2>
             </div>
+            <div class="preview-card" id="rszPreview" hidden>
+              <div class="preview-card__head">
+                <span class="field__label">Pratinjau foto pertama</span>
+                <span class="preview-card__meta" id="rszPreviewMeta"></span>
+              </div>
+              <div class="preview-grid">
+                <figure class="preview-frame">
+                  <img id="rszPreviewBefore" alt="Foto sebelum diatur">
+                  <figcaption>Sebelum</figcaption>
+                </figure>
+                <figure class="preview-frame">
+                  <img id="rszPreviewAfter" alt="Foto sesudah diatur">
+                  <figcaption>Sesudah</figcaption>
+                </figure>
+              </div>
+              <p class="preview-card__status" id="rszPreviewStatus"></p>
+            </div>
             <fieldset class="settings__fieldset" id="rszFieldset">
               <div class="field">
                 <label class="field__label" for="rszPreset">Ukuran hasil</label>
@@ -361,7 +395,11 @@
                   <label><input type="radio" name="rszPackage" value="zip" checked><span>ZIP</span></label>
                   <label><input type="radio" name="rszPackage" value="files"><span>File satuan</span></label>
                 </div>
-                <p class="field__hint">ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.</p>
+                <p class="field__hint" id="rszPackageHint">ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.</p>
+              </div>
+              <div class="field">
+                <label class="check"><input type="checkbox" id="rszMulti"><span>Ekspor multi-ukuran sekaligus</span></label>
+                <p class="field__hint">Satu kali proses langsung dapat versi Shopee 1024×1024, Tokopedia 1000×1000, dan TikTok Shop 1080×1080. Semua masuk satu ZIP dengan folder terpisah.</p>
               </div>
             </fieldset>
             <div class="privacy-note">
@@ -430,6 +468,23 @@
             <div class="panel__head">
               <p class="panel__label">Atur</p>
               <h2 class="panel__title">Atur watermark</h2>
+            </div>
+            <div class="preview-card" id="watPreview" hidden>
+              <div class="preview-card__head">
+                <span class="field__label">Pratinjau foto pertama</span>
+                <span class="preview-card__meta" id="watPreviewMeta"></span>
+              </div>
+              <div class="preview-grid">
+                <figure class="preview-frame">
+                  <img id="watPreviewBefore" alt="Foto sebelum diatur">
+                  <figcaption>Sebelum</figcaption>
+                </figure>
+                <figure class="preview-frame">
+                  <img id="watPreviewAfter" alt="Foto sesudah diatur">
+                  <figcaption>Sesudah</figcaption>
+                </figure>
+              </div>
+              <p class="preview-card__status" id="watPreviewStatus"></p>
             </div>
             <fieldset class="settings__fieldset" id="watFieldset">
               <div class="field">
