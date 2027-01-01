@@ -1055,8 +1055,14 @@ export function initImageApps(hooks) {
             : job.width && job.height && job.size !== 'custom'
               ? `Ukuran tujuan ${job.width} × ${job.height} piksel.`
               : 'Isi ukuran lebih besar dari foto asli bila ingin memperbesar foto.';
-        if (els.panReset) {
-          els.panReset.disabled = app.state.busy || (app.state.panX === 0.5 && app.state.panY === 0.5);
+        if (els.panBtns) {
+          for (const btn of els.panBtns) {
+            const [px, py] = btn.dataset.pan.split(',').map(Number);
+            const active = Math.abs(app.state.panX - px) < 0.02 && Math.abs(app.state.panY - py) < 0.02;
+            btn.disabled = app.state.busy;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
         }
       },
     };
@@ -1068,7 +1074,7 @@ export function initImageApps(hooks) {
     app.els.shape = $('#rszShape');
     app.els.shapeHint = $('#rszShapeHint');
     app.els.presetHint = $('#rszPresetHint');
-    app.els.panReset = $('#rszPanReset');
+    app.els.panBtns = $$('#rszPanButtons [data-pan]');
     app.els.multi = $('#rszMulti');
     app.els.packageHint = $('#rszPackageHint');
     app.els.packageInputs = $$('input[name="rszPackage"]', els.settings);
@@ -1212,11 +1218,14 @@ export function initImageApps(hooks) {
     window.addEventListener('pointermove', onPanMove, { passive: false });
     window.addEventListener('pointerup', onPanEnd);
     window.addEventListener('pointercancel', onPanEnd);
-    if (app.els.panReset) {
-      app.els.panReset.addEventListener('click', () => {
-        if (app.state.busy) return;
-        app.state.panX = 0.5;
-        app.state.panY = 0.5;
+    const rszPanButtons = $('#rszPanButtons');
+    if (rszPanButtons) {
+      rszPanButtons.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pan]');
+        if (!btn || btn.disabled || app.state.busy) return;
+        const [px, py] = btn.dataset.pan.split(',').map(Number);
+        app.state.panX = px;
+        app.state.panY = py;
         invalidate(app);
         app.render();
         update(app);

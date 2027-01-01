@@ -855,6 +855,8 @@ body.drawer-open { overflow: hidden; }
 .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .preset-row .select-wrap { flex: 1 1 160px; min-width: 0; }
 .preset-row .btn { flex: 0 0 auto; }
+.rsz-pan-row .btn { flex: 1 1 auto; justify-content: center; }
+.rsz-pan-row .btn.is-active { background: var(--app-accent, var(--black)); border-color: var(--app-accent, var(--black)); color: var(--app-accent-ink, var(--gold-2)); }
 .logo-picker__preview {
   display: flex;
   align-items: center;

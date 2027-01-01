@@ -500,8 +500,12 @@
               <div class="field">
                 <span class="field__label">Posisi potongan</span>
                 <p class="field__hint" id="rszPanHint">Geser foto di pratinjau Sesudah untuk mengatur bagian yang dipotong. Klik foto untuk memperbesar.</p>
-                <div class="preset-row">
-                  <button type="button" class="btn btn--ghost btn--sm" id="rszPanReset" disabled>Reset ke tengah</button>
+                <div class="preset-row rsz-pan-row" id="rszPanButtons" role="group" aria-label="Pilihan cepat posisi potongan">
+                  <button type="button" class="btn btn--ghost btn--sm" data-pan="0,0.5" aria-pressed="false">Kiri</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-pan="0.5,0.5" aria-pressed="true">Tengah</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-pan="1,0.5" aria-pressed="false">Kanan</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-pan="0.5,0" aria-pressed="false">Atas</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-pan="0.5,1" aria-pressed="false">Bawah</button>
                 </div>
               </div>
               <div class="field">
