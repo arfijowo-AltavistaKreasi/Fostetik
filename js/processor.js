@@ -18,7 +18,7 @@ function sizeLabel(bytes) {
     : `${Math.round(bytes / 1000)} KB`;
 }
 
-export const RATIOS = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9 };
+export const RATIOS = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9, '9:16': 9 / 16, '2:3': 2 / 3, '3:4': 3 / 4 };
 
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const FONT_STACK = '"Plus Jakarta Sans", "Inter", "Segoe UI", Arial, sans-serif';
@@ -145,17 +145,23 @@ function drawLogoWatermark(ctx, tw, th, opts) {
   ctx.restore();
 }
 
-function cropBox(sw, sh, ratio) {
+function clampPan(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5;
+}
+
+/** Potongan dengan rasio tertentu. panX/panY 0 = kiri/atas, 0,5 = tengah, 1 = kanan/bawah. */
+function cropBox(sw, sh, ratio, panX = 0.5, panY = 0.5) {
   if (!ratio || ratio === 'free' || !RATIOS[ratio]) return { x: 0, y: 0, w: sw, h: sh };
   const r = RATIOS[ratio];
   let cw = sw;
   let ch = sh;
   if (sw / sh > r) cw = sh * r;
   else ch = sw / r;
-  return { x: (sw - cw) / 2, y: (sh - ch) / 2, w: cw, h: ch };
+  return { x: (sw - cw) * clampPan(panX), y: (sh - ch) * clampPan(panY), w: cw, h: ch };
 }
 
-function coverSource(box, targetW, targetH) {
+function coverSource(box, targetW, targetH, panX = 0.5, panY = 0.5) {
   const targetRatio = targetW / targetH;
   const boxRatio = box.w / box.h;
   let cw = box.w;
@@ -163,8 +169,8 @@ function coverSource(box, targetW, targetH) {
   if (boxRatio > targetRatio) cw = box.h * targetRatio;
   else if (boxRatio < targetRatio) ch = box.w / targetRatio;
   return {
-    x: box.x + (box.w - cw) / 2,
-    y: box.y + (box.h - ch) / 2,
+    x: box.x + (box.w - cw) * clampPan(panX),
+    y: box.y + (box.h - ch) * clampPan(panY),
     w: cw,
     h: ch,
   };
@@ -211,7 +217,9 @@ export async function processJob(item, index, job) {
         quality = info.mime === 'image/png' ? undefined : 0.92;
       }
       const hasRatio = Boolean(ratioKey && ratioKey !== 'free' && RATIOS[ratioKey]);
-      srcBox = cropBox(sw, sh, ratioKey);
+      const panX = clampPan(job.panX);
+      const panY = clampPan(job.panY);
+      srcBox = cropBox(sw, sh, ratioKey, panX, panY);
       if (job.size === 'original') {
         tw = Math.max(1, Math.round(srcBox.w));
         th = Math.max(1, Math.round(srcBox.h));
@@ -232,7 +240,7 @@ export async function processJob(item, index, job) {
           drawBox = { sx: srcBox.x, sy: srcBox.y, sw: srcBox.w, sh: srcBox.h, dx: (tw - dw) / 2, dy: (th - dh) / 2, dw, dh };
         } else {
           // Tanpa rasio crop: foto mengisi bingkai tanpa gepeng.
-          const cov = coverSource(srcBox, tw, th);
+          const cov = coverSource(srcBox, tw, th, panX, panY);
           drawBox = { sx: cov.x, sy: cov.y, sw: cov.w, sh: cov.h, dx: 0, dy: 0, dw: tw, dh: th };
         }
       }

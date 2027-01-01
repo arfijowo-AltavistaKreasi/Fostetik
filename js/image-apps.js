@@ -671,7 +671,7 @@ export function initImageApps(hooks) {
               const result = await processJob(
                 { file: item.file, name: item.name },
                 i,
-                { type: 'resize', size: market.key, width: market.width, height: market.height, ratio: 'free' }
+                { type: 'resize', size: market.key, width: market.width, height: market.height, ratio: 'free', panX: job.panX, panY: job.panY }
               );
               files.push({ itemId: item.id, name: `${market.folder}/${result.name}`, blob: result.blob });
               URL.revokeObjectURL(result.url);
@@ -991,7 +991,7 @@ export function initImageApps(hooks) {
       baseName: 'resize',
       processLabel: 'Proses Sekarang',
       els,
-      state: { items: [], busy: false, exported: null },
+      state: { items: [], busy: false, exported: null, panX: 0.5, panY: 0.5 },
       render: () => renderGrid(app),
       update: () => update(app),
       readPackage: () => readPackage('rsz'),
@@ -1014,6 +1014,8 @@ export function initImageApps(hooks) {
           height,
           ratio: shape === 'circle' ? '1:1' : els.ratio.value || 'free',
           shape,
+          panX: app.state.panX,
+          panY: app.state.panY,
         };
       },
       validate: (job) => {
@@ -1053,6 +1055,9 @@ export function initImageApps(hooks) {
             : job.width && job.height && job.size !== 'custom'
               ? `Ukuran tujuan ${job.width} × ${job.height} piksel.`
               : 'Isi ukuran lebih besar dari foto asli bila ingin memperbesar foto.';
+        if (els.panReset) {
+          els.panReset.disabled = app.state.busy || (app.state.panX === 0.5 && app.state.panY === 0.5);
+        }
       },
     };
     app.els.preset = $('#rszPreset');
@@ -1063,13 +1068,17 @@ export function initImageApps(hooks) {
     app.els.shape = $('#rszShape');
     app.els.shapeHint = $('#rszShapeHint');
     app.els.presetHint = $('#rszPresetHint');
+    app.els.panReset = $('#rszPanReset');
     app.els.multi = $('#rszMulti');
     app.els.packageHint = $('#rszPackageHint');
     app.els.packageInputs = $$('input[name="rszPackage"]', els.settings);
     app.isMulti = () => els.multi.checked;
     app.getPreviewJob = () => {
-      if (app.isMulti()) return { type: 'resize', size: 'shopee', width: 1024, height: 1024, ratio: 'free' };
-      return app.readJob();
+      const job = app.readJob();
+      if (app.isMulti()) {
+        return { type: 'resize', size: 'shopee', width: 1024, height: 1024, ratio: 'free', panX: job.panX, panY: job.panY };
+      }
+      return job;
     };
     app.multiMarkets = () =>
       app.isMulti()
@@ -1098,7 +1107,7 @@ export function initImageApps(hooks) {
       }
       if (saved.width) els.width.value = saved.width;
       if (saved.height) els.height.value = saved.height;
-      if (['free', '1:1', '4:5', '16:9'].includes(saved.ratio)) els.ratio.value = saved.ratio;
+      if (['free', '1:1', '4:5', '16:9', '9:16', '2:3', '3:4'].includes(saved.ratio)) els.ratio.value = saved.ratio;
       if (saved.shape === 'circle' || saved.shape === 'square') els.shape.value = saved.shape;
       const pkg = saved.package && $(`input[name="rszPackage"][value="${saved.package}"]`);
       if (pkg) pkg.checked = true;
@@ -1139,6 +1148,81 @@ export function initImageApps(hooks) {
       if (btn.dataset.action === 'del') removeItem(app, item.id);
       else if (btn.dataset.action === 'dl') downloadOne(app, item);
     });
+
+    /* ===== Geser foto di pratinjau untuk mengatur posisi potongan ===== */
+    let panDrag = null;
+    let suppressPreviewClick = false;
+    const onPanDown = (e) => {
+      if (app.state.busy) return;
+      const btn = e.target.closest ? e.target.closest('.preview-frame__btn') : null;
+      if (!btn || !els.preview.contains(btn)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      panDrag = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        panX: app.state.panX,
+        panY: app.state.panY,
+        moved: false,
+        btn,
+      };
+    };
+    const onPanMove = (e) => {
+      if (!panDrag || e.pointerId !== panDrag.pointerId) return;
+      const dx = e.clientX - panDrag.startX;
+      const dy = e.clientY - panDrag.startY;
+      if (!panDrag.moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (!panDrag.moved) {
+        panDrag.moved = true;
+        panDrag.btn.classList.add('is-dragging');
+        document.body.classList.add('rsz-panning');
+        invalidate(app);
+        app.render();
+      }
+      e.preventDefault();
+      const rect = panDrag.btn.getBoundingClientRect();
+      const w = Math.max(40, rect.width);
+      const h = Math.max(40, rect.height);
+      // Geser foto ke kiri = lihat bagian kanan foto, dan sebaliknya.
+      app.state.panX = Math.min(1, Math.max(0, panDrag.panX - dx / w));
+      app.state.panY = Math.min(1, Math.max(0, panDrag.panY - dy / h));
+      update(app);
+    };
+    const onPanEnd = (e) => {
+      if (!panDrag || e.pointerId !== panDrag.pointerId) return;
+      const d = panDrag;
+      panDrag = null;
+      d.btn.classList.remove('is-dragging');
+      document.body.classList.remove('rsz-panning');
+      if (d.moved) {
+        suppressPreviewClick = true;
+        setTimeout(() => { suppressPreviewClick = false; }, 120);
+        update(app);
+      }
+    };
+    if (els.preview) {
+      els.preview.addEventListener('pointerdown', onPanDown);
+      els.preview.addEventListener('click', (e) => {
+        if (!suppressPreviewClick) return;
+        suppressPreviewClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }, true);
+    }
+    window.addEventListener('pointermove', onPanMove, { passive: false });
+    window.addEventListener('pointerup', onPanEnd);
+    window.addEventListener('pointercancel', onPanEnd);
+    if (app.els.panReset) {
+      app.els.panReset.addEventListener('click', () => {
+        if (app.state.busy) return;
+        app.state.panX = 0.5;
+        app.state.panY = 0.5;
+        invalidate(app);
+        app.render();
+        update(app);
+      });
+    }
+
     attachUpload(app);
     return app;
   }

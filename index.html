@@ -490,9 +490,19 @@
                     <option value="1:1">1:1 (persegi)</option>
                     <option value="4:5">4:5 (portrait)</option>
                     <option value="16:9">16:9 (lanskap)</option>
+                    <option value="9:16">9:16 (story, vertikal)</option>
+                    <option value="2:3">2:3 (portrait)</option>
+                    <option value="3:4">3:4 (portrait)</option>
                   </select>
                 </div>
-                <p class="field__hint">Potongan diambil dari tengah foto. Bila ukuran hasil juga dipilih, foto mengisi bingkai tanpa gepeng.</p>
+                <p class="field__hint">Bila ukuran hasil juga dipilih, foto mengisi bingkai tanpa gepeng. Posisi potongan bisa digeser di pratinjau.</p>
+              </div>
+              <div class="field">
+                <span class="field__label">Posisi potongan</span>
+                <p class="field__hint" id="rszPanHint">Geser foto di pratinjau Sesudah untuk mengatur bagian yang dipotong. Klik foto untuk memperbesar.</p>
+                <div class="preset-row">
+                  <button type="button" class="btn btn--ghost btn--sm" id="rszPanReset" disabled>Reset ke tengah</button>
+                </div>
               </div>
               <div class="field">
                 <label class="field__label" for="rszShape">Bentuk potongan</label>
