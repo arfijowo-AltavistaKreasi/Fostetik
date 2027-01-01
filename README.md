@@ -5,7 +5,7 @@ Tools proses foto massal untuk penjual online Indonesia. Semua proses berjalan d
 ## Fitur
 
 - Upload banyak foto sekaligus (tarik & lepas atau pilih file), tampil sebagai grid thumbnail
-- Resize massal: preset Shopee (1:1, 1024×1024), Tokopedia (1:1, 1000×1000), TikTok Shop (1:1, 1080×1080), WhatsApp Status (9:16, 1080×1920), Instagram (4:5, 1080×1350), dan ukuran custom
+- Crop massal dengan rasio 1:1, 4:5, 16:9, 9:16, 2:3, 3:4, atau rasio isi sendiri (misalnya 5:7), plus potongan bulat dan ekspor multi-ukuran (Shopee 1024×1024, Tokopedia 1000×1000, TikTok Shop 1080×1080)
 - Kompres massal dengan slider kualitas, ukuran sebelum dan sesudah ditampilkan
 - Watermark teks dan logo: posisi, ukuran, transparansi, warna teks
 - Ganti nama file massal dengan pola, misalnya `produk-{nomor}` menjadi `produk-001`, `produk-002`

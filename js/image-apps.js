@@ -1,6 +1,6 @@
 // Empat aplikasi foto FOSTETIK: Kompresi & Ubah Format, Resize & Crop,
 // Watermark Custom, dan Convert Foto ke PDF. Semua proses berjalan lokal di perangkat.
-import { processJob, photoInfo, PRESETS } from './processor.js';
+import { processJob, photoInfo, RATIOS, existingRatioKey } from './processor.js';
 import { makeZip } from './zip.js';
 import { makePdf } from './pdf.js';
 import { PLAN, checkBatch, consume, getRemaining } from './quota.js';
@@ -999,23 +999,18 @@ export function initImageApps(hooks) {
       update: () => update(app),
       readPackage: () => readPackage('rsz'),
       readJob: () => {
-        const size = els.preset.value;
-        let width = 0;
-        let height = 0;
-        if (size === 'custom') {
-          width = clampInt(els.width.value, 16, 8000, 0);
-          height = clampInt(els.height.value, 16, 8000, 0);
-        } else if (PRESETS[size]) {
-          width = PRESETS[size].width;
-          height = PRESETS[size].height;
-        }
         const shape = els.shape && els.shape.value === 'circle' ? 'circle' : 'square';
+        let ratio = els.ratio.value || 'free';
+        if (shape === 'circle') ratio = '1:1';
+        else if (ratio === 'custom') {
+          const w = clampInt(els.ratioW.value, 1, 1000, 0);
+          const h = clampInt(els.ratioH.value, 1, 1000, 0);
+          ratio = w && h ? `${w}:${h}` : 'custom';
+        }
         return {
           type: 'resize',
-          size,
-          width,
-          height,
-          ratio: shape === 'circle' ? '1:1' : els.ratio.value || 'free',
+          size: 'original',
+          ratio,
           shape,
           panX: app.state.panX,
           panY: app.state.panY,
@@ -1023,8 +1018,12 @@ export function initImageApps(hooks) {
       },
       validate: (job) => {
         if (app.isMulti && app.isMulti()) return null;
-        if (job.size === 'custom' && (!job.width || !job.height)) {
-          return 'Isi lebar dan tinggi antara 16 sampai 8000 piksel ya.';
+        if (els.ratio.value === 'custom' && job.shape !== 'circle') {
+          const w = clampInt(els.ratioW.value, 1, 1000, 0);
+          const h = clampInt(els.ratioH.value, 1, 1000, 0);
+          if (!w || !h) return 'Isi angka rasio antara 1 sampai 1000 ya. Contoh: 5 dan 7 untuk rasio 5 : 7.';
+          const dup = existingRatioKey(w, h);
+          if (dup) return `Rasio ${w} : ${h} sama dengan ${dup} yang sudah ada di pilihan. Pilih ${dup} di daftar rasio ya.`;
         }
         return null;
       },
@@ -1032,32 +1031,29 @@ export function initImageApps(hooks) {
         if (app.isMulti && app.isMulti()) {
           return 'Klik Proses Sekarang untuk membuat versi Shopee, Tokopedia, dan TikTok Shop dalam satu ZIP.';
         }
-        if (job.size === 'original') {
-          return job.ratio === 'free'
-            ? 'Klik Proses Sekarang untuk menyalin foto dengan ukuran asli.'
-            : `Klik Proses Sekarang untuk memotong foto dengan rasio ${job.ratio}.`;
+        if (job.ratio === 'free') {
+          return 'Klik Proses Sekarang untuk menyalin foto dengan ukuran asli.';
         }
-        return `Klik Proses Sekarang untuk mengubah ukuran ke ${job.width} × ${job.height}${job.ratio === 'free' ? '' : ` (rasio ${job.ratio})`}.`;
+        return `Klik Proses Sekarang untuk memotong foto dengan rasio ${job.ratio.replace(':', ' : ')}.`;
       },
       extraUpdate: () => {
         const job = app.readJob();
         const multi = els.multi.checked;
         const circle = job.shape === 'circle';
-        els.customRow.hidden = job.size !== 'custom';
+        const customRatio = !circle && els.ratio.value === 'custom';
+        els.ratioCustomRow.hidden = !customRatio;
         for (const input of els.packageInputs) input.disabled = app.state.busy || multi;
         els.ratio.disabled = app.state.busy || circle;
+        for (const input of [els.ratioW, els.ratioH]) input.disabled = app.state.busy || circle;
         els.shapeHint.textContent = circle
           ? 'Foto dipotong bulat dan selalu 1:1. Hasil disimpan sebagai PNG agar sudut transparan.'
           : 'Pilih Bulat untuk foto profil toko dengan sudut transparan.';
         els.packageHint.textContent = multi
           ? 'Multi-ukuran selalu dikemas dalam satu ZIP dengan folder terpisah.'
           : 'ZIP membungkus semua hasil jadi satu file. File satuan di-download satu per satu.';
-        els.presetHint.textContent =
-          job.size === 'original'
-            ? 'Ukuran asli foto dipakai. Rasio crop tetap bisa memotong foto.'
-            : job.width && job.height && job.size !== 'custom'
-              ? `Ukuran tujuan ${job.width} × ${job.height} piksel.`
-              : 'Isi ukuran lebih besar dari foto asli bila ingin memperbesar foto.';
+        els.ratioHint.textContent = customRatio
+          ? 'Isi angka lebar dan tinggi, misalnya 5 dan 7 untuk rasio 5 : 7. Ukuran hasil mengikuti foto asli.'
+          : 'Foto dipotong dengan rasio ini dan ukurannya mengikuti foto asli. Posisi potongan bisa digeser di pratinjau.';
         if (els.panBtns) {
           for (const btn of els.panBtns) {
             const [px, py] = btn.dataset.pan.split(',').map(Number);
@@ -1069,14 +1065,13 @@ export function initImageApps(hooks) {
         }
       },
     };
-    app.els.preset = $('#rszPreset');
-    app.els.customRow = $('#rszCustomRow');
-    app.els.width = $('#rszWidth');
-    app.els.height = $('#rszHeight');
     app.els.ratio = $('#rszRatio');
+    app.els.ratioW = $('#rszRatioW');
+    app.els.ratioH = $('#rszRatioH');
+    app.els.ratioCustomRow = $('#rszRatioCustomRow');
+    app.els.ratioHint = $('#rszRatioHint');
     app.els.shape = $('#rszShape');
     app.els.shapeHint = $('#rszShapeHint');
-    app.els.presetHint = $('#rszPresetHint');
     app.els.panBtns = $$('#rszPanButtons [data-pan]');
     app.els.multi = $('#rszMulti');
     app.els.packageHint = $('#rszPackageHint');
@@ -1100,10 +1095,9 @@ export function initImageApps(hooks) {
 
     const saveSettings = () =>
       savePrefs('resize', {
-        preset: els.preset.value,
-        width: els.width.value,
-        height: els.height.value,
         ratio: els.ratio.value,
+        ratioW: els.ratioW.value,
+        ratioH: els.ratioH.value,
         shape: els.shape.value,
         package: readPackage('rsz'),
         multi: els.multi.checked,
@@ -1111,12 +1105,9 @@ export function initImageApps(hooks) {
 
     const saved = loadPrefs('resize');
     if (saved) {
-      if (['original', 'square', 'shopee', 'tokopedia', 'tiktok', 'whatsapp', 'instagram', 'profil', 'banner', 'custom'].includes(saved.preset)) {
-        els.preset.value = saved.preset;
-      }
-      if (saved.width) els.width.value = saved.width;
-      if (saved.height) els.height.value = saved.height;
-      if (['free', '1:1', '4:5', '16:9', '9:16', '2:3', '3:4'].includes(saved.ratio)) els.ratio.value = saved.ratio;
+      if (['free', ...Object.keys(RATIOS), 'custom'].includes(saved.ratio)) els.ratio.value = saved.ratio;
+      if (saved.ratioW) els.ratioW.value = saved.ratioW;
+      if (saved.ratioH) els.ratioH.value = saved.ratioH;
       if (saved.shape === 'circle' || saved.shape === 'square') els.shape.value = saved.shape;
       const pkg = saved.package && $(`input[name="rszPackage"][value="${saved.package}"]`);
       if (pkg) pkg.checked = true;
@@ -1124,14 +1115,6 @@ export function initImageApps(hooks) {
     }
 
     els.settings.addEventListener('change', (e) => {
-      if (e.target === app.els.preset) {
-        if (els.preset.value === 'profil') {
-          els.shape.value = 'circle';
-          els.ratio.value = '1:1';
-        } else if (els.preset.value !== 'custom' && els.shape.value === 'circle') {
-          els.shape.value = 'square';
-        }
-      }
       if (e.target === app.els.shape && els.shape.value === 'circle') {
         els.ratio.value = '1:1';
       }
@@ -1141,7 +1124,7 @@ export function initImageApps(hooks) {
       update(app);
     });
     els.settings.addEventListener('input', (e) => {
-      if (e.target === app.els.width || e.target === app.els.height) {
+      if (e.target === app.els.ratioW || e.target === app.els.ratioH) {
         saveSettings();
         invalidate(app);
         app.render();

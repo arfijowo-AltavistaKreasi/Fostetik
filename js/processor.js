@@ -1,17 +1,6 @@
 // Mesin proses foto FOSTETIK: kompresi & ubah format, resize & crop, dan watermark.
 // Semua berjalan lokal di perangkat. Tidak ada foto yang dikirim ke mana pun.
 
-export const PRESETS = {
-  square: { width: 1080, height: 1080 },
-  shopee: { width: 1024, height: 1024 },
-  tokopedia: { width: 1000, height: 1000 },
-  tiktok: { width: 1080, height: 1080 },
-  whatsapp: { width: 1080, height: 1920 },
-  instagram: { width: 1080, height: 1350 },
-  profil: { width: 1000, height: 1000 },
-  banner: { width: 1200, height: 400 },
-};
-
 function sizeLabel(bytes) {
   return bytes >= 1000000
     ? `${(bytes / 1000000).toLocaleString('id-ID')} MB`
@@ -19,6 +8,28 @@ function sizeLabel(bytes) {
 }
 
 export const RATIOS = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9, '9:16': 9 / 16, '2:3': 2 / 3, '3:4': 3 / 4 };
+
+/** Nilai rasio dari pilihan ("4:5") atau rasio isi sendiri ("5:7"). Null bila bebas/tidak sah. */
+export function ratioValue(key) {
+  if (!key || key === 'free') return null;
+  if (RATIOS[key]) return RATIOS[key];
+  const m = /^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/.exec(String(key).trim());
+  if (!m) return null;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  if (!(a > 0) || !(b > 0)) return null;
+  return a / b;
+}
+
+/** Rasio pilihan yang sudah ada bila nilai a:b sama dengan salah satunya, misalnya "8:10" sama dengan "4:5". */
+export function existingRatioKey(a, b) {
+  if (!(a > 0) || !(b > 0)) return null;
+  const val = a / b;
+  for (const key of Object.keys(RATIOS)) {
+    if (Math.abs(RATIOS[key] - val) < 1e-9) return key;
+  }
+  return null;
+}
 
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const FONT_STACK = '"Plus Jakarta Sans", "Inter", "Segoe UI", Arial, sans-serif';
@@ -152,8 +163,8 @@ function clampPan(value) {
 
 /** Potongan dengan rasio tertentu. panX/panY 0 = kiri/atas, 0,5 = tengah, 1 = kanan/bawah. */
 function cropBox(sw, sh, ratio, panX = 0.5, panY = 0.5) {
-  if (!ratio || ratio === 'free' || !RATIOS[ratio]) return { x: 0, y: 0, w: sw, h: sh };
-  const r = RATIOS[ratio];
+  const r = ratioValue(ratio);
+  if (!r) return { x: 0, y: 0, w: sw, h: sh };
   let cw = sw;
   let ch = sh;
   if (sw / sh > r) cw = sh * r;
@@ -216,7 +227,7 @@ export async function processJob(item, index, job) {
       } else {
         quality = info.mime === 'image/png' ? undefined : 0.92;
       }
-      const hasRatio = Boolean(ratioKey && ratioKey !== 'free' && RATIOS[ratioKey]);
+      const hasRatio = Boolean(ratioValue(ratioKey));
       const panX = clampPan(job.panX);
       const panY = clampPan(job.panY);
       srcBox = cropBox(sw, sh, ratioKey, panX, panY);

@@ -146,8 +146,8 @@
             </span>
             <span class="app-card__body">
               <span class="app-card__name">Resize &amp; Crop Foto <span class="app-card__badge">Baru</span></span>
-              <span class="app-card__desc">Ubah ukuran dan potong foto buat marketplace</span>
-              <span class="app-card__benefit">Siapkan ukuran Shopee, Tokopedia, dan TikTok Shop</span>
+              <span class="app-card__desc">Potong foto dengan rasio siap marketplace</span>
+              <span class="app-card__benefit">Rasio 1:1, 4:5, 16:9, atau isi rasio sendiri</span>
             </span>
             <span class="app-card__arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5 15.5 12 9 18.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -390,7 +390,7 @@
         <div class="app-head">
           <a class="back-link" href="/" data-link>← Beranda</a>
           <h1>Resize &amp; Crop Foto</h1>
-          <p class="app-sub">Ubah ukuran dan potong foto buat marketplace. Format hasil mengikuti format asli foto.</p>
+          <p class="app-sub">Potong foto dengan rasio yang Anda butuhkan buat marketplace. Format hasil mengikuti format asli foto.</p>
           <p class="quota-pill">Sisa jatah gratis bulan ini: <strong data-quota-left>500</strong> foto</p>
           <p class="quota-note">Jatah berkurang hanya saat Anda download hasil, bukan saat klik Proses.</p>
         </div>
@@ -427,10 +427,10 @@
             </div>
             <div class="photo-grid" id="rszGrid" aria-live="off"></div>
           </section>
-          <aside class="panel settings" id="rszSettings" aria-label="Pengaturan ukuran dan crop">
+          <aside class="panel settings" id="rszSettings" aria-label="Pengaturan rasio dan crop">
             <div class="panel__head">
               <p class="panel__label">Atur</p>
-              <h2 class="panel__title">Atur ukuran &amp; crop</h2>
+              <h2 class="panel__title">Atur rasio crop</h2>
             </div>
             <div class="preview-card" id="rszPreview" hidden>
               <div class="preview-card__head">
@@ -455,34 +455,6 @@
             </div>
             <fieldset class="settings__fieldset" id="rszFieldset">
               <div class="field">
-                <label class="field__label" for="rszPreset">Ukuran hasil</label>
-                <div class="select-wrap">
-                  <select id="rszPreset" class="input">
-                    <option value="original" selected>Ukuran asli foto</option>
-                    <option value="square">Persegi 1:1 · 1080 × 1080</option>
-                    <option value="shopee">Shopee · 1:1 · 1024 × 1024</option>
-                    <option value="tokopedia">Tokopedia · 1:1 · 1000 × 1000</option>
-                    <option value="tiktok">TikTok Shop · 1:1 · 1080 × 1080</option>
-                    <option value="whatsapp">WhatsApp Status · 9:16 · 1080 × 1920</option>
-                    <option value="instagram">Instagram · 4:5 · 1080 × 1350</option>
-                    <option value="profil">Foto Profil Toko · Bulat · 1000 × 1000</option>
-                    <option value="banner">Banner Toko · 3:1 · 1200 × 400</option>
-                    <option value="custom">Ukuran custom</option>
-                  </select>
-                </div>
-                <div class="field__row" id="rszCustomRow" hidden>
-                  <div class="field">
-                    <label class="field__label" for="rszWidth">Lebar (px)</label>
-                    <input id="rszWidth" class="input" type="number" min="16" max="8000" step="1" value="1080" inputmode="numeric">
-                  </div>
-                  <div class="field">
-                    <label class="field__label" for="rszHeight">Tinggi (px)</label>
-                    <input id="rszHeight" class="input" type="number" min="16" max="8000" step="1" value="1080" inputmode="numeric">
-                  </div>
-                </div>
-                <p class="field__hint" id="rszPresetHint">Isi ukuran lebih besar dari foto asli bila ingin memperbesar foto.</p>
-              </div>
-              <div class="field">
                 <label class="field__label" for="rszRatio">Rasio crop</label>
                 <div class="select-wrap">
                   <select id="rszRatio" class="input">
@@ -493,9 +465,20 @@
                     <option value="9:16">9:16 (story, vertikal)</option>
                     <option value="2:3">2:3 (portrait)</option>
                     <option value="3:4">3:4 (portrait)</option>
+                    <option value="custom">Isi rasio sendiri</option>
                   </select>
                 </div>
-                <p class="field__hint">Bila ukuran hasil juga dipilih, foto mengisi bingkai tanpa gepeng. Posisi potongan bisa digeser di pratinjau.</p>
+                <div class="field__row" id="rszRatioCustomRow" hidden>
+                  <div class="field">
+                    <label class="field__label" for="rszRatioW">Lebar</label>
+                    <input id="rszRatioW" class="input" type="number" min="1" max="1000" step="1" value="5" inputmode="numeric">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="rszRatioH">Tinggi</label>
+                    <input id="rszRatioH" class="input" type="number" min="1" max="1000" step="1" value="7" inputmode="numeric">
+                  </div>
+                </div>
+                <p class="field__hint" id="rszRatioHint">Foto dipotong dengan rasio ini dan ukurannya mengikuti foto asli. Posisi potongan bisa digeser di pratinjau.</p>
               </div>
               <div class="field">
                 <span class="field__label">Posisi potongan</span>

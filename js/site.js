@@ -20,7 +20,7 @@ export const PAGE_META = {
     page: 'resize',
     title: 'Resize & Crop Foto - Fostetik',
     description:
-      'Ubah ukuran dan potong foto buat Shopee, Tokopedia, TikTok Shop, dan marketplace lain. Pakai preset marketplace, ukuran custom, atau rasio crop 1:1, 4:5, dan 16:9.',
+      'Potong foto dengan rasio siap marketplace seperti 1:1, 4:5, 16:9, 9:16, 2:3, atau 3:4. Bisa juga isi rasio sendiri, lalu geser posisi potongan sesuai kebutuhan.',
   },
   '/watermark': {
     page: 'watermark',
