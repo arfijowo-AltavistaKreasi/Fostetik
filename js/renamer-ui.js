@@ -269,7 +269,7 @@ export function initRenamer(hooks) {
       const total = state.items.length + valid.length;
       if (total > PLAN.free.perProcess) {
         setNotice(
-          `Gratis maksimal ${PLAN.free.perProcess} foto sekali proses. Kamu memilih ${valid.length} foto, jadi totalnya ${total} foto. Pro bisa ${PLAN.pro.perProcess} foto sekali proses.`,
+          `Gratis maksimal ${PLAN.free.perProcess} foto sekali proses. Anda memilih ${valid.length} foto, jadi totalnya ${total} foto. Pro bisa ${PLAN.pro.perProcess} foto sekali proses.`,
           true
         );
         showToast('Terlalu banyak foto untuk paket Gratis.');

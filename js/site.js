@@ -8,7 +8,7 @@ export const PAGE_META = {
     page: 'home',
     title: 'Fostetik - Alat foto buat jualan online',
     description:
-      'Fostetik: alat foto buat jualan online. Kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto kamu tidak disimpan di database kami.',
+      'Fostetik: alat foto buat jualan online. Kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami.',
   },
   '/compress-format': {
     page: 'compress',
@@ -26,13 +26,13 @@ export const PAGE_META = {
     page: 'watermark',
     title: 'Watermark Custom - Fostetik',
     description:
-      'Kasih tulisan atau logo toko kamu di banyak foto sekaligus. Atur isi teks, posisi, ukuran, dan transparansi watermark sesuai gaya jualanmu. Gratis dan tanpa daftar.',
+      'Kasih tulisan atau logo toko Anda di banyak foto sekaligus. Atur isi teks, posisi, ukuran, dan transparansi watermark sesuai gaya jualanmu. Gratis dan tanpa daftar.',
   },
   '/pdf-converter': {
     page: 'pdf',
     title: 'Convert Foto ke PDF - Fostetik',
     description:
-      'Ubah foto jadi satu file PDF, satu foto satu halaman A4. Foto lebar otomatis lanskap, dan urutan halaman bisa diatur sesuka kamu. Gratis, tanpa daftar.',
+      'Ubah foto jadi satu file PDF, satu foto satu halaman A4. Foto lebar otomatis lanskap, dan urutan halaman bisa diatur sesuka Anda. Gratis, tanpa daftar.',
   },
   '/renamer': {
     page: 'renamer',

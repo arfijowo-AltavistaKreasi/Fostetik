@@ -248,7 +248,7 @@ window.addEventListener('popstate', () => {
 
 for (const btn of $$('.js-login, .js-pro')) {
   btn.addEventListener('click', () => {
-    showToast('Login dan pembayaran Pro sedang disiapkan. Nanti kamu bisa masuk lewat tombol Masuk.');
+    showToast('Login dan pembayaran Pro sedang disiapkan. Nanti Anda bisa masuk lewat tombol Masuk.');
   });
 }
 for (const btn of $$('.js-install')) {
@@ -289,7 +289,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 window.addEventListener('appinstalled', () => {
   state.installPrompt = null;
-  showToast('Fostetik sudah terpasang di perangkat kamu.');
+  showToast('Fostetik sudah terpasang di perangkat Anda.');
 });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

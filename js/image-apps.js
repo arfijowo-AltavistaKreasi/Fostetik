@@ -178,7 +178,7 @@ export function initImageApps(hooks) {
       if (total > PLAN.free.perProcess) {
         showQuotaNotice(
           app,
-          `Gratis maksimal ${PLAN.free.perProcess} foto sekali proses. Kamu memilih ${valid.length} foto, jadi totalnya ${total} foto. Pro bisa ${PLAN.pro.perProcess} foto sekali proses.`
+          `Gratis maksimal ${PLAN.free.perProcess} foto sekali proses. Anda memilih ${valid.length} foto, jadi totalnya ${total} foto. Pro bisa ${PLAN.pro.perProcess} foto sekali proses.`
         );
         showToast('Terlalu banyak foto untuk paket Gratis.');
         return;
@@ -314,7 +314,7 @@ export function initImageApps(hooks) {
     if (!els.grid) return;
     if (!app.state.items.length) {
       els.grid.innerHTML =
-        '<div class="empty-state"><strong>Belum ada foto</strong><span>Tambahkan foto lewat area upload di atas. Foto kamu tidak disimpan di database kami.</span></div>';
+        '<div class="empty-state"><strong>Belum ada foto</strong><span>Tambahkan foto lewat area upload di atas. Foto Anda tidak disimpan di database kami.</span></div>';
       return;
     }
     els.grid.innerHTML = app.state.items.map((item) => `<article class="photo-card" data-id="${item.id}">${cardHTML(item, app)}</article>`).join('');
