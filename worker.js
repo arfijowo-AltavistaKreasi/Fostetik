@@ -279,11 +279,17 @@ export default {
       }
 
       if (url.pathname === '/user' || url.pathname === '/user/') {
-        return env.ASSETS.fetch(new URL('/user.html', request.url));
+        const res = await env.ASSETS.fetch(new Request(new URL('/user.html', request.url), { method: 'GET' }));
+        const headers = new Headers(res.headers);
+        headers.set('X-FOSTETIK-WORKER', 'user-v2');
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
       }
 
       if (url.pathname === '/admin' || url.pathname === '/admin/') {
-        return env.ASSETS.fetch(new URL('/admin.html', request.url));
+        const res = await env.ASSETS.fetch(new Request(new URL('/admin.html', request.url), { method: 'GET' }));
+        const headers = new Headers(res.headers);
+        headers.set('X-FOSTETIK-WORKER', 'admin-v2');
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
       }
 
       return env.ASSETS.fetch(request);
