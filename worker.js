@@ -265,26 +265,33 @@ async function handleApi(request, env, url) {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    try {
+      const url = new URL(request.url);
 
-    if (url.hostname === 'fostetik.arfijowo.workers.dev') {
-      url.protocol = 'https:';
-      url.hostname = 'fostetik.biz.id';
-      return Response.redirect(url.toString(), 301);
+      if (url.hostname === 'fostetik.arfijowo.workers.dev') {
+        url.protocol = 'https:';
+        url.hostname = 'fostetik.biz.id';
+        return Response.redirect(url.toString(), 301);
+      }
+
+      if (url.pathname.startsWith('/api/')) {
+        return handleApi(request, env, url);
+      }
+
+      if (url.pathname === '/user' || url.pathname === '/user/') {
+        return env.ASSETS.fetch(new Request(new URL('/user.html', request.url), request));
+      }
+
+      if (url.pathname === '/admin' || url.pathname === '/admin/') {
+        return env.ASSETS.fetch(new Request(new URL('/admin.html', request.url), request));
+      }
+
+      return env.ASSETS.fetch(request);
+    } catch (err) {
+      return new Response(
+        JSON.stringify({ error: 'worker_exception', message: String(err && err.message ? err.message : err), stack: err && err.stack ? err.stack : null }),
+        { status: 500, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
+      );
     }
-
-    if (url.pathname.startsWith('/api/')) {
-      return handleApi(request, env, url);
-    }
-
-    if (url.pathname === '/user' || url.pathname === '/user/') {
-      return env.ASSETS.fetch(new Request(new URL('/user.html', request.url), request));
-    }
-
-    if (url.pathname === '/admin' || url.pathname === '/admin/') {
-      return env.ASSETS.fetch(new Request(new URL('/admin.html', request.url), request));
-    }
-
-    return env.ASSETS.fetch(request);
   },
 };
