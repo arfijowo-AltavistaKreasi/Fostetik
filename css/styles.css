@@ -930,9 +930,9 @@ body.drawer-open { overflow: hidden; }
 }
 .preview-frame__btn:active { cursor: grabbing; }
 .preview-frame__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.preview-frame__btn img { transition: transform 0.18s ease; pointer-events: none; -webkit-user-drag: none; user-select: none; transform: scale(1); }
+.preview-frame__btn img { transition: none; pointer-events: none; -webkit-user-drag: none; user-select: none; transform: scale(1); }
 .preview-frame__btn[data-preview-which="after"] img { transform: scale(var(--preview-zoom, 1)); }
-.preview-frame__btn[data-preview-which="after"]:hover img { transform: scale(calc(var(--preview-zoom, 1) * 1.03)); }
+.preview-frame__btn[data-preview-which="after"]:hover img { transform: scale(var(--preview-zoom, 1)); }
 .preview-frame__btn[data-preview-which="after"].is-dragging img { transform: scale(var(--preview-zoom, 1)); }
 .preview-frame__btn .preview-pan-live {
   position: absolute;

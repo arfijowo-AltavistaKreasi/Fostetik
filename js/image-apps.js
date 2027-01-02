@@ -1168,12 +1168,12 @@ export function initImageApps(hooks) {
       panOverlay = null;
       if (host) host.classList.remove('is-panning');
     };
-    const syncPanOverlay = () => {
+    const ensurePanOverlay = () => {
       const first = app.state.items[0];
       const btn = els.preview && els.preview.querySelector('.preview-frame__btn[data-preview-which="after"]');
-      if (!first || !btn || !els.previewAfter) return;
+      if (!first || !btn || !els.previewAfter) return null;
       const rect = btn.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height) return null;
       if (!panOverlay || panOverlay.parentElement !== btn) {
         clearPanOverlay();
         panOverlay = document.createElement('img');
@@ -1182,18 +1182,20 @@ export function initImageApps(hooks) {
         panOverlay.src = first.origUrl;
         btn.appendChild(panOverlay);
         btn.classList.add('is-panning');
+        const r = first.width && first.height ? first.width / first.height : 4 / 3;
+        const frame = 4 / 3;
+        const w = r > frame ? rect.width : rect.height * r;
+        const h = r > frame ? rect.width / r : rect.height;
+        panOverlay.style.width = `${w}px`;
+        panOverlay.style.height = `${h}px`;
+        panOverlay.style.left = `${(rect.width - w) / 2}px`;
+        panOverlay.style.top = `${(rect.height - h) / 2}px`;
       }
-      const r = els.previewAfter.naturalWidth && els.previewAfter.naturalHeight
-        ? els.previewAfter.naturalWidth / els.previewAfter.naturalHeight
-        : 4 / 3;
-      const frame = 4 / 3;
-      const w = r > frame ? rect.width : rect.height * r;
-      const h = r > frame ? rect.width / r : rect.height;
-      panOverlay.style.width = `${w}px`;
-      panOverlay.style.height = `${h}px`;
-      panOverlay.style.left = `${(rect.width - w) / 2}px`;
-      panOverlay.style.top = `${(rect.height - h) / 2}px`;
-      panOverlay.style.objectPosition = `${app.state.panX * 100}% ${app.state.panY * 100}%`;
+      return panOverlay;
+    };
+    const syncPanOverlay = () => {
+      const overlay = ensurePanOverlay();
+      if (overlay) overlay.style.objectPosition = `${app.state.panX * 100}% ${app.state.panY * 100}%`;
     };
     app.onPreviewDone = clearPanOverlay;
     const onPanDown = (e) => {
@@ -1220,7 +1222,6 @@ export function initImageApps(hooks) {
         panDrag.moved = true;
         document.body.classList.add('rsz-panning');
         invalidate(app);
-        app.render();
         syncPanOverlay();
       }
       e.preventDefault();
@@ -1230,8 +1231,8 @@ export function initImageApps(hooks) {
       // Geser foto ke kiri = lihat bagian kanan foto, dan sebaliknya.
       app.state.panX = Math.min(1, Math.max(0, panDrag.panX - dx / w));
       app.state.panY = Math.min(1, Math.max(0, panDrag.panY - dy / h));
-      syncPanOverlay();
-      if (app.extraUpdate) app.extraUpdate();
+      const overlay = panOverlay;
+      if (overlay) overlay.style.objectPosition = `${app.state.panX * 100}% ${app.state.panY * 100}%`;
     };
     const onPanEnd = (e) => {
       if (!panDrag || e.pointerId !== panDrag.pointerId) return;
