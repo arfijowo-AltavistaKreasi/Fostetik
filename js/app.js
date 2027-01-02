@@ -254,7 +254,7 @@ window.addEventListener('popstate', () => {
 
 for (const btn of $$('.js-login')) {
   btn.addEventListener('click', () => {
-    showToast('Login sedang disiapkan. Nanti Anda bisa masuk lewat tombol Masuk.');
+    window.location.href = '/user';
   });
 }
 const PRO_WA_TEXT = {
