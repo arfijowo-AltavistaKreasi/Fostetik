@@ -14,3 +14,7 @@ database_id = "bac0d200-d4f7-4f9b-b713-e414e6dde93c"
 [assets]
 directory = "."
 not_found_handling = "single-page-application"
+
+[observability.logs]
+enabled = false
+invocation_logs = true
