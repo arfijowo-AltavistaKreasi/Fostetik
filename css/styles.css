@@ -930,9 +930,9 @@ body.drawer-open { overflow: hidden; }
 }
 .preview-frame__btn:active { cursor: grabbing; }
 .preview-frame__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.preview-frame__btn img { transition: transform 0.18s ease; pointer-events: none; -webkit-user-drag: none; user-select: none; }
-.preview-frame__btn:hover img { transform: scale(1.03); }
-.preview-frame__btn.is-dragging img { transform: none; }
+.preview-frame__btn img { transition: transform 0.18s ease; pointer-events: none; -webkit-user-drag: none; user-select: none; transform: scale(var(--preview-zoom, 1)); }
+.preview-frame__btn:hover img { transform: scale(calc(var(--preview-zoom, 1) * 1.03)); }
+.preview-frame__btn.is-dragging img { transform: scale(var(--preview-zoom, 1)); }
 .preview-frame__btn .preview-pan-live {
   position: absolute;
   aspect-ratio: auto;
@@ -961,6 +961,10 @@ body.rsz-panning { user-select: none; -webkit-user-select: none; }
   color: var(--muted);
 }
 .preview-card__status { margin: 0.5rem 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.preview-zoom { margin-top: 0.7rem; display: grid; gap: 0.35rem; }
+.preview-zoom__controls { display: flex; align-items: center; gap: 0.6rem; }
+.preview-zoom__controls input[type="range"] { flex: 1 1 auto; }
+.preview-zoom__value { min-width: 3.2rem; text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--ink); }
 
 /* ===== Upload & daftar foto ===== */
 

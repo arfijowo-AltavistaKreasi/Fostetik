@@ -1073,6 +1073,8 @@ export function initImageApps(hooks) {
     app.els.shape = $('#rszShape');
     app.els.shapeHint = $('#rszShapeHint');
     app.els.panBtns = $$('#rszPanButtons [data-pan]');
+    app.els.previewZoom = $('#rszPreviewZoom');
+    app.els.previewZoomValue = $('#rszPreviewZoomValue');
     app.els.multi = $('#rszMulti');
     app.els.packageHint = $('#rszPackageHint');
     app.els.packageInputs = $$('input[name="rszPackage"]', els.settings);
@@ -1101,6 +1103,7 @@ export function initImageApps(hooks) {
         shape: els.shape.value,
         package: readPackage('rsz'),
         multi: els.multi.checked,
+        zoom: els.previewZoom ? els.previewZoom.value : '1',
       });
 
     const saved = loadPrefs('resize');
@@ -1112,6 +1115,7 @@ export function initImageApps(hooks) {
       const pkg = saved.package && $(`input[name="rszPackage"][value="${saved.package}"]`);
       if (pkg) pkg.checked = true;
       els.multi.checked = Boolean(saved.multi);
+      if (saved.zoom && els.previewZoom) els.previewZoom.value = saved.zoom;
     }
 
     els.settings.addEventListener('change', (e) => {
@@ -1255,6 +1259,22 @@ export function initImageApps(hooks) {
         invalidate(app);
         app.render();
         update(app);
+      });
+    }
+
+    /* ===== Perbesar pratinjau (zoom) ===== */
+    const applyPreviewZoom = () => {
+      const input = app.els.previewZoom;
+      if (!input || !els.preview) return;
+      const z = Number(input.value) || 1;
+      els.preview.style.setProperty('--preview-zoom', String(z));
+      if (app.els.previewZoomValue) app.els.previewZoomValue.textContent = `${Math.round(z * 100)}%`;
+    };
+    applyPreviewZoom();
+    if (app.els.previewZoom) {
+      app.els.previewZoom.addEventListener('input', () => {
+        applyPreviewZoom();
+        saveSettings();
       });
     }
 
