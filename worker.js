@@ -21,8 +21,10 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
-function redirect(url, status = 302, headers = {}) {
-  return new Response(null, { status, headers: { Location: url, ...headers } });
+function redirect(url, status = 302, cookies = []) {
+  const headers = new Headers({ Location: url });
+  for (const cookie of cookies) headers.append('Set-Cookie', cookie);
+  return new Response(null, { status, headers });
 }
 
 function getCookie(request, name) {
@@ -121,9 +123,7 @@ async function handleApi(request, env, url) {
     authUrl.searchParams.set('scope', 'openid email profile');
     authUrl.searchParams.set('state', state);
     const secure = url.protocol === 'https:';
-    return redirect(authUrl.toString(), 302, {
-      'Set-Cookie': cookieString('oauth_state', state, 600, secure),
-    });
+    return redirect(authUrl.toString(), 302, [cookieString('oauth_state', state, 600, secure)]);
   }
 
   if (path === '/api/auth/google/callback' && method === 'GET') {
@@ -166,13 +166,11 @@ async function handleApi(request, env, url) {
       .run();
 
     const secure = url.protocol === 'https:';
-    const headers = {
-      'Set-Cookie': [
-        cookieString('fostetik_session', sessionToken, SESSION_DAYS * 24 * 60 * 60, secure),
-        `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`,
-      ],
-    };
-    return redirect('/user', 302, { 'Set-Cookie': headers['Set-Cookie'] });
+    const cookies = [
+      cookieString('fostetik_session', sessionToken, SESSION_DAYS * 24 * 60 * 60, secure),
+      `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`,
+    ];
+    return redirect('/user', 302, cookies);
   }
 
   if (path === '/api/auth/logout' && method === 'GET') {
@@ -182,9 +180,7 @@ async function handleApi(request, env, url) {
       await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(hash).run();
     }
     const secure = url.protocol === 'https:';
-    return redirect('/', 302, {
-      'Set-Cookie': `fostetik_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`,
-    });
+    return redirect('/', 302, [`fostetik_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`]);
   }
 
   if (path === '/api/user/me' && method === 'GET') {

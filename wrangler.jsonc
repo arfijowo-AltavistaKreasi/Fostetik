@@ -9,5 +9,12 @@
     "directory": ".",
     // Semua alamat aplikasi (/compress-format, /renamer, dst.) dilayani oleh index.html.
     "not_found_handling": "single-page-application"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fostetik-db",
+      "database_id": "GANTI_DENGAN_DATABASE_ID_D1"
+    }
+  ]
 }
