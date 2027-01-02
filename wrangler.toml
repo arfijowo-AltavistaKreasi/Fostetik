@@ -1,0 +1,16 @@
+name = "fostetik"
+main = "worker.js"
+compatibility_date = "2025-01-02"
+
+[vars]
+GOOGLE_CLIENT_ID = "177925200902-rbutlq3ulq7436knp19806blgm9rcpuv.apps.googleusercontent.com"
+ADMIN_EMAIL = "altavista.kreasi@gmail.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fostetik-db"
+database_id = "bac0d200-d4f7-4f9b-b713-e414e6dde93c"
+
+[assets]
+directory = "."
+not_found_handling = "single-page-application"
