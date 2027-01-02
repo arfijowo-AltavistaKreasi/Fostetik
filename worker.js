@@ -279,11 +279,11 @@ export default {
       }
 
       if (url.pathname === '/user' || url.pathname === '/user/') {
-        return env.ASSETS.fetch(new Request(new URL('/user.html', request.url), request));
+        return env.ASSETS.fetch(new URL('/user.html', request.url));
       }
 
       if (url.pathname === '/admin' || url.pathname === '/admin/') {
-        return env.ASSETS.fetch(new Request(new URL('/admin.html', request.url), request));
+        return env.ASSETS.fetch(new URL('/admin.html', request.url));
       }
 
       return env.ASSETS.fetch(request);
