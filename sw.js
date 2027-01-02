@@ -1,5 +1,5 @@
 // Service worker FOSTETIK: simpan semua file inti agar aplikasi bisa dibuka tanpa internet.
-const CACHE = 'fostetik-v44';
+const CACHE = 'fostetik-v45';
 
 const CORE = [
   '/',
@@ -57,6 +57,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     (async () => {
