@@ -157,7 +157,7 @@ code {
   text-decoration: none;
   color: var(--ink);
 }
-.brand__mark { flex: none; width: 42px; height: 42px; }
+.brand__mark { flex: none; width: 42px; height: 42px; object-fit: contain; }
 .brand__text { display: flex; flex-direction: column; min-width: 0; }
 .brand__name {
   font-family: var(--font-display);
