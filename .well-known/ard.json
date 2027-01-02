@@ -1,0 +1,13 @@
+{
+  "name": "FOSTETIK",
+  "description": "Alat edit foto untuk penjual online Indonesia. Semua proses berjalan di browser.",
+  "url": "https://fostetik.arfijowo.workers.dev/",
+  "resources": [
+    { "name": "Beranda", "url": "https://fostetik.arfijowo.workers.dev/" },
+    { "name": "Kompresi & Ubah Format Foto", "url": "https://fostetik.arfijowo.workers.dev/compress-format" },
+    { "name": "Resize & Crop Foto", "url": "https://fostetik.arfijowo.workers.dev/resize-crop" },
+    { "name": "Watermark Custom", "url": "https://fostetik.arfijowo.workers.dev/watermark" },
+    { "name": "Convert Foto ke PDF", "url": "https://fostetik.arfijowo.workers.dev/pdf-converter" },
+    { "name": "Batch Renamer", "url": "https://fostetik.arfijowo.workers.dev/renamer" }
+  ]
+}

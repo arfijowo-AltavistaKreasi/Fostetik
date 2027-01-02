@@ -16,11 +16,17 @@
   <meta name="apple-mobile-web-app-title" content="Fostetik">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="ard" href="/.well-known/ard.json">
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json">
   <link rel="icon" href="/icons/favicon.ico" sizes="any">
   <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="preload" href="/fonts/plus-jakarta-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="preload" href="/fonts/plus-jakarta-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plus-jakarta-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plus-jakarta-sans-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/css/styles.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/css/styles.css"></noscript>
 </head>
 <body>
   <a class="skip-link" href="#konten">Langsung ke konten</a>
@@ -28,7 +34,7 @@
   <header class="site-header" id="siteHeader">
     <div class="container site-header__inner">
       <a class="brand" href="/" id="brandHome" data-link aria-label="Fostetik - beranda">
-        <img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK">
+        <picture><source srcset="/icons/logo.webp" type="image/webp"><img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK" width="128" height="128" decoding="async"></picture>
         <span class="brand__text">
           <span class="brand__name">FOSTETIK</span>
           <span class="brand__slogan">TOOLS PROSES FOTO ESTETIK</span>
@@ -48,7 +54,7 @@
     <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menu Fostetik">
       <div class="drawer__head">
         <span class="brand brand--drawer">
-          <img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK">
+          <picture><source srcset="/icons/logo.webp" type="image/webp"><img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK" width="128" height="128" decoding="async"></picture>
           <span class="brand__text">
             <span class="brand__name">FOSTETIK</span>
             <span class="brand__slogan">TOOLS PROSES FOTO ESTETIK</span>

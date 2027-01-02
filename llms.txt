@@ -1,0 +1,20 @@
+# FOSTETIK
+
+> FOSTETIK adalah alat edit foto untuk penjual online Indonesia. Semua proses berjalan di browser; foto tidak disimpan di database kami.
+
+## Pages
+
+- [Beranda](https://fostetik.arfijowo.workers.dev/): halaman utama dan daftar alat.
+- [Kompresi & Ubah Format Foto](https://fostetik.arfijowo.workers.dev/compress-format): perkecil ukuran file atau ganti format JPG, WebP, PNG.
+- [Resize & Crop Foto](https://fostetik.arfijowo.workers.dev/resize-crop): potong foto dengan rasio siap marketplace.
+- [Watermark Custom](https://fostetik.arfijowo.workers.dev/watermark): tambahkan tulisan atau logo di foto.
+- [Convert Foto ke PDF](https://fostetik.arfijowo.workers.dev/pdf-converter): ubah foto menjadi file PDF.
+- [Batch Renamer](https://fostetik.arfijowo.workers.dev/renamer): ganti nama banyak foto sekaligus.
+- [FAQ](https://fostetik.arfijowo.workers.dev/faq): pertanyaan yang sering ditanya.
+- [Upgrade Pro](https://fostetik.arfijowo.workers.dev/upgrade-pro): paket Pro.
+
+## Contact
+
+- AltavistaKreasi Digital Studio, Indonesia
+- WhatsApp: +62 856-4162-7571
+- Email: altavista.kreasi@gmail.com

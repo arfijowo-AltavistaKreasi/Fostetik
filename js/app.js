@@ -1,5 +1,5 @@
 // FOSTETIK - router, beranda, menu, FAQ, Upgrade Pro, dan antarmuka bersama.
-import { initImageApps } from './image-apps.js';
+import { initImageApps } from './image-apps.min.js';
 import { initRenamer } from './renamer-ui.js';
 import { getRemaining, onQuotaChange } from './quota.js';
 import { SITE_URL, PAGE_META } from './site.js';
