@@ -1,13 +1,42 @@
 {
-  "name": "FOSTETIK",
-  "description": "Alat edit foto untuk penjual online Indonesia. Semua proses berjalan di browser.",
-  "url": "https://fostetik.arfijowo.workers.dev/",
-  "resources": [
-    { "name": "Beranda", "url": "https://fostetik.arfijowo.workers.dev/" },
-    { "name": "Kompresi & Ubah Format Foto", "url": "https://fostetik.arfijowo.workers.dev/compress-format" },
-    { "name": "Resize & Crop Foto", "url": "https://fostetik.arfijowo.workers.dev/resize-crop" },
-    { "name": "Watermark Custom", "url": "https://fostetik.arfijowo.workers.dev/watermark" },
-    { "name": "Convert Foto ke PDF", "url": "https://fostetik.arfijowo.workers.dev/pdf-converter" },
-    { "name": "Batch Renamer", "url": "https://fostetik.arfijowo.workers.dev/renamer" }
+  "specVersion": "1.0",
+  "host": { "displayName": "FOSTETIK" },
+  "entries": [
+    {
+      "identifier": "urn:air:fostetik.arfijowo.workers.dev:home",
+      "displayName": "Beranda FOSTETIK",
+      "type": "text/html",
+      "url": "https://fostetik.arfijowo.workers.dev/"
+    },
+    {
+      "identifier": "urn:air:fostetik.arfijowo.workers.dev:compress-format",
+      "displayName": "Kompresi & Ubah Format Foto",
+      "type": "text/html",
+      "url": "https://fostetik.arfijowo.workers.dev/compress-format"
+    },
+    {
+      "identifier": "urn:air:fostetik.arfijowo.workers.dev:resize-crop",
+      "displayName": "Resize & Crop Foto",
+      "type": "text/html",
+      "url": "https://fostetik.arfijowo.workers.dev/resize-crop"
+    },
+    {
+      "identifier": "urn:air:fostetik.arfijowo.workers.dev:watermark",
+      "displayName": "Watermark Custom",
+      "type": "text/html",
+      "url": "https://fostetik.arfijowo.workers.dev/watermark"
+    },
+    {
+      "identifier": "urn:air:fostetik.arfijowo.workers.dev:pdf-converter",
+      "displayName": "Convert Foto ke PDF",
+      "type": "text/html",
+      "url": "https://fostetik.arfijowo.workers.dev/pdf-converter"
+    },
+    {
+      "identifier": "urn:air:fostetik.arfijowo.workers.dev:renamer",
+      "displayName": "Batch Renamer",
+      "type": "text/html",
+      "url": "https://fostetik.arfijowo.workers.dev/renamer"
+    }
   ]
 }

@@ -34,7 +34,7 @@
   <header class="site-header" id="siteHeader">
     <div class="container site-header__inner">
       <a class="brand" href="/" id="brandHome" data-link aria-label="Fostetik - beranda">
-        <picture><source srcset="/icons/logo.webp" type="image/webp"><img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK" width="128" height="128" decoding="async"></picture>
+        <picture><source srcset="/icons/logo.webp" type="image/webp"><img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK" width="64" height="64" decoding="async"></picture>
         <span class="brand__text">
           <span class="brand__name">FOSTETIK</span>
           <span class="brand__slogan">TOOLS PROSES FOTO ESTETIK</span>
@@ -54,7 +54,7 @@
     <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menu Fostetik">
       <div class="drawer__head">
         <span class="brand brand--drawer">
-          <picture><source srcset="/icons/logo.webp" type="image/webp"><img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK" width="128" height="128" decoding="async"></picture>
+          <picture><source srcset="/icons/logo.webp" type="image/webp"><img class="brand__mark" src="/icons/logo.png" alt="Logo FOSTETIK" width="64" height="64" decoding="async"></picture>
           <span class="brand__text">
             <span class="brand__name">FOSTETIK</span>
             <span class="brand__slogan">TOOLS PROSES FOTO ESTETIK</span>
@@ -85,7 +85,7 @@
 
   <main id="konten">
     <!-- ===== Beranda ===== -->
-    <section class="page home" data-page="home" aria-label="Beranda">
+    <section class="page home" data-page="home" aria-label="Beranda" hidden>
       <div class="container">
         <div class="home-hero">
           <h1 class="home-title">Alat edit foto <span class="home-title__umkm">untuk UMKM</span> <span class="home-title__cta">siap jualan online.</span></h1>
@@ -1091,6 +1091,26 @@
     <p style="text-align:center;padding:1rem;background:#6E1423;color:#FAF6EF">Aktifkan JavaScript agar Fostetik bisa memproses foto.</p>
   </noscript>
 
+  <script>
+    (function () {
+      var pageByPath = {
+        '/': 'home',
+        '/compress-format': 'compress',
+        '/resize-crop': 'resize',
+        '/watermark': 'watermark',
+        '/pdf-converter': 'pdf',
+        '/renamer': 'renamer',
+        '/upgrade-pro': 'pro',
+        '/faq': 'faq'
+      };
+      var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+      var page = pageByPath[path] || 'home';
+      var nodes = document.querySelectorAll('[data-page]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].hidden = nodes[i].dataset.page !== page;
+      }
+    })();
+  </script>
   <script type="module" src="/js/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,4 @@
 // FOSTETIK - router, beranda, menu, FAQ, Upgrade Pro, dan antarmuka bersama.
-import { initImageApps } from './image-apps.min.js';
-import { initRenamer } from './renamer-ui.js';
 import { getRemaining, onQuotaChange } from './quota.js';
 import { SITE_URL, PAGE_META } from './site.js';
 
@@ -56,6 +54,8 @@ const state = {
   currentPage: 'home',
 };
 let toastTimer = 0;
+let apps = null;
+let renamer = null;
 
 function showToast(message) {
   els.toast.textContent = message;
@@ -129,9 +129,15 @@ function renderRoute() {
   closeDrawer();
   paintQuota();
 
-  if (info.page === 'renamer') renamer.show();
-  else if (['compress', 'resize', 'watermark', 'pdf'].includes(info.page)) apps.show(path);
-  else if (info.page !== 'home' && renamer) renamer.closePreview();
+  if (info.page === 'renamer') {
+    if (renamer) renamer.show();
+    else loadRenamer().then((r) => { if (r && pathNow() === path) r.show(); }).catch(() => {});
+  } else if (['compress', 'resize', 'watermark', 'pdf'].includes(info.page)) {
+    if (apps) apps.show(path);
+    else loadApps().then((a) => { if (a && pathNow() === path) a.show(path); }).catch(() => {});
+  } else if (info.page !== 'home' && renamer) {
+    renamer.closePreview();
+  }
 
   scheduleToTop();
 }
@@ -307,28 +313,72 @@ if ('serviceWorker' in navigator) {
 
 /* ================= Mulai ================= */
 
-const apps = initImageApps({
-  esc,
-  formatBytes,
-  showToast,
-  triggerDownload,
-  nextFrame,
-  setStep,
-});
-const renamer = initRenamer({
-  formatBytes,
-  showToast,
-  triggerDownload,
-  nextFrame,
-  esc,
-  setStep,
-});
-
 onQuotaChange(() => {
   paintQuota();
-  apps.refresh();
-  if (state.currentPage === 'renamer') renamer.show();
+  if (apps) apps.refresh();
+  if (state.currentPage === 'renamer' && renamer) renamer.show();
 });
 
 paintQuota();
 renderRoute();
+
+function appsHooks() {
+  return {
+    esc,
+    formatBytes,
+    showToast,
+    triggerDownload,
+    nextFrame,
+    setStep,
+  };
+}
+
+function renamerHooks() {
+  return {
+    formatBytes,
+    showToast,
+    triggerDownload,
+    nextFrame,
+    esc,
+    setStep,
+  };
+}
+
+async function loadApps() {
+  if (apps) return apps;
+  const mod = await import('./image-apps.min.js');
+  apps = mod.initImageApps(appsHooks());
+  const path = pathNow();
+  const info = ROUTES[path];
+  if (info && ['compress', 'resize', 'watermark', 'pdf'].includes(info.page)) apps.show(path);
+  return apps;
+}
+
+async function loadRenamer() {
+  if (renamer) return renamer;
+  const mod = await import('./renamer-ui.js');
+  renamer = mod.initRenamer(renamerHooks());
+  const path = pathNow();
+  const info = ROUTES[path];
+  if (info && info.page === 'renamer') renamer.show();
+  return renamer;
+}
+
+// Muat modul aplikasi setelah interaksi pertama atau saat browser idle,
+// agar rantai unduhan tidak menghalangi render awal halaman.
+window.addEventListener('pointerdown', () => {
+  loadApps().catch(() => {});
+  loadRenamer().catch(() => {});
+}, { once: true, capture: true });
+
+if ('requestIdleCallback' in window) {
+  requestIdleCallback(() => {
+    loadApps().catch(() => {});
+    loadRenamer().catch(() => {});
+  }, { timeout: 2500 });
+} else {
+  setTimeout(() => {
+    loadApps().catch(() => {});
+    loadRenamer().catch(() => {});
+  }, 1500);
+}
