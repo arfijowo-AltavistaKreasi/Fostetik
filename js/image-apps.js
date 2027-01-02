@@ -1,9 +1,15 @@
 // Empat aplikasi foto FOSTETIK: Kompresi & Ubah Format, Resize & Crop,
 // Watermark Custom, dan Convert Foto ke PDF. Semua proses berjalan lokal di perangkat.
 import { processJob, photoInfo, RATIOS, existingRatioKey } from './processor.js';
-import { makeZip } from './zip.js';
-import { makePdf } from './pdf.js';
 import { PLAN, checkBatch, consume, getRemaining } from './quota.js';
+
+// Muat pustaka berat hanya saat proses dijalankan, agar rantai unduhan awal lebih pendek.
+async function loadPdfModule() {
+  return import('./pdf.js');
+}
+async function loadZipModule() {
+  return import('./zip.js');
+}
 import { loadPrefs, savePrefs } from './prefs.js';
 
 const ICON_DOWNLOAD =
@@ -389,7 +395,7 @@ export function initImageApps(hooks) {
     const spin = item.status === 'processing' ? '<div class="photo-card__spinner" aria-hidden="true"></div>' : '';
     return `
       <div class="photo-card__thumb">
-        <img src="${item.origUrl}" alt="Pratinjau ${esc(item.name)}" loading="lazy" decoding="async">
+        <img src="${item.origUrl}" alt="Pratinjau ${esc(item.name)}" ${item.width && item.height ? `width="${item.width}" height="${item.height}"` : ''} loading="lazy" decoding="async">
         ${spin}
       </div>
       <div class="photo-card__body">
@@ -623,6 +629,7 @@ export function initImageApps(hooks) {
       if (app.combined) {
         // Convert Foto ke PDF: semua foto jadi satu PDF, urut sesuai daftar.
         try {
+          const { makePdf } = await loadPdfModule();
           const blob = await makePdf(
             items.map((it) => it.file),
             (done, count) => {
@@ -636,6 +643,7 @@ export function initImageApps(hooks) {
           );
           const pdfName = `foto-ke-pdf-${now}.pdf`;
           if (packageKind === 'zip') {
+            const { makeZip } = await loadZipModule();
             const zipBlob = await makeZip([{ name: pdfName, blob }]);
             app.state.exported = {
               kind: 'zip',
@@ -702,6 +710,7 @@ export function initImageApps(hooks) {
           try {
             setProgress(app, totalSteps, totalSteps, 'Menyusun file ZIP multi-ukuran…');
             await nextFrame();
+            const { makeZip } = await loadZipModule();
             const zipBlob = await makeZip(files.map((f) => ({ name: f.name, blob: f.blob })));
             app.state.exported = {
               kind: 'zip',
@@ -755,6 +764,7 @@ export function initImageApps(hooks) {
             if (packageKind === 'zip') {
               setProgress(app, total, total, 'Menyusun file ZIP…');
               await nextFrame();
+              const { makeZip } = await loadZipModule();
               const zipBlob = await makeZip(files.map((f) => ({ name: f.name, blob: f.blob })));
               app.state.exported = {
                 kind: 'zip',
