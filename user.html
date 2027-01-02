@@ -10,11 +10,17 @@
   <main class="container" style="max-width:760px;margin:0 auto;padding:2rem 1rem;">
     <a class="back-link" href="/">← Beranda</a>
     <h1>Akun Saya</h1>
-    <p class="app-sub">Masuk dengan Google untuk melihat status paket, jatah, dan masa berlaku Pro.</p>
+    <p class="app-sub">Masuk atau daftar untuk melihat status paket, jatah, dan masa berlaku Pro.</p>
 
-    <section id="loginBox" class="card" style="padding:1rem;margin:1rem 0;">
-      <p>Anda belum masuk.</p>
-      <a class="btn btn--gold" href="/api/auth/google/start">Masuk dengan Google</a>
+    <section id="authBox" class="card" style="padding:1rem;margin:1rem 0;">
+      <label>Email <input id="authEmail" type="email" required></label>
+      <label>Password <input id="authPassword" type="password" required></label>
+      <label>Nama (untuk daftar) <input id="authName" type="text"></label>
+      <div style="display:flex;gap:.5rem;margin-top:.5rem;">
+        <button id="loginBtn" class="btn btn--gold" type="button">Masuk</button>
+        <button id="registerBtn" class="btn btn--outline" type="button">Daftar</button>
+      </div>
+      <p id="authMsg" style="margin-top:.5rem;color:#b00;"></p>
     </section>
 
     <section id="accountBox" hidden class="card" style="padding:1rem;margin:1rem 0;">

@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
   plan_expires_at INTEGER,
   quota_limit INTEGER NOT NULL DEFAULT 500,
   quota_used INTEGER NOT NULL DEFAULT 0,
+  password_hash TEXT,
+  password_salt TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );

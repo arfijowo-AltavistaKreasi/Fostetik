@@ -3,7 +3,6 @@ main = "worker.js"
 compatibility_date = "2025-01-02"
 
 [vars]
-GOOGLE_CLIENT_ID = "177925200902-rbutlq3ulq7436knp19806blgm9rcpuv.apps.googleusercontent.com"
 ADMIN_EMAIL = "altavista.kreasi@gmail.com"
 
 [[d1_databases]]

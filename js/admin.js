@@ -18,13 +18,11 @@ async function loadAdmin() {
     $('#adminBox').hidden = true;
     return;
   }
-  const me = await meRes.json();
-  const adminEmail = me.user && me.user.email;
   const usersRes = await fetch('/api/admin/users', { credentials: 'include' });
   if (usersRes.status === 403) {
     $('#adminLoginBox').hidden = false;
     $('#adminBox').hidden = true;
-    alert('Akun ini bukan admin.');
+    $('#adminMsg').textContent = 'Akun ini bukan admin.';
     return;
   }
   if (!usersRes.ok) {
@@ -86,6 +84,30 @@ async function loadAdmin() {
     box.appendChild(div);
   }
 }
+
+$('#adminLoginBtn')?.addEventListener('click', async () => {
+  $('#adminMsg').textContent = '';
+  const body = {
+    email: $('#adminEmail').value.trim(),
+    password: $('#adminPassword').value,
+  };
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    $('#adminMsg').textContent = 'Login gagal. Periksa email dan password.';
+    return;
+  }
+  await loadAdmin();
+});
+
+$('#adminLogoutBtn')?.addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { credentials: 'include' });
+  await loadAdmin();
+});
 
 $('#refreshBtn')?.addEventListener('click', loadAdmin);
 $('#printBtn')?.addEventListener('click', () => window.print());

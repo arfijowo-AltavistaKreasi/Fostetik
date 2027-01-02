@@ -11,17 +11,32 @@ function planLabel(plan) {
   return 'Gratis';
 }
 
+async function authRequest(path) {
+  const body = {
+    email: $('#authEmail').value.trim(),
+    password: $('#authPassword').value,
+    name: $('#authName').value.trim(),
+  };
+  const res = await fetch(path, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res;
+}
+
 async function loadUser() {
   const res = await fetch('/api/user/me', { credentials: 'include' });
   if (res.status === 401) {
-    $('#loginBox').hidden = false;
+    $('#authBox').hidden = false;
     $('#accountBox').hidden = true;
     $('#proBox').hidden = true;
     return;
   }
   const data = await res.json();
   const user = data.user;
-  $('#loginBox').hidden = true;
+  $('#authBox').hidden = true;
   $('#accountBox').hidden = false;
   $('#proBox').hidden = false;
 
@@ -36,8 +51,30 @@ async function loadUser() {
   $('#proWa').value = user.whatsapp || '';
 }
 
-$('#logoutBtn')?.addEventListener('click', () => {
-  window.location.href = '/api/auth/logout';
+$('#loginBtn')?.addEventListener('click', async () => {
+  $('#authMsg').textContent = '';
+  const res = await authRequest('/api/auth/login');
+  if (!res.ok) {
+    $('#authMsg').textContent = 'Login gagal. Periksa email dan password.';
+    return;
+  }
+  await loadUser();
+});
+
+$('#registerBtn')?.addEventListener('click', async () => {
+  $('#authMsg').textContent = '';
+  const res = await authRequest('/api/auth/register');
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    $('#authMsg').textContent = data.error === 'email_sudah_terdaftar' ? 'Email sudah terdaftar.' : 'Daftar gagal. Password minimal 6 karakter.';
+    return;
+  }
+  await loadUser();
+});
+
+$('#logoutBtn')?.addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { credentials: 'include' });
+  await loadUser();
 });
 
 $('#proSubmit')?.addEventListener('click', async () => {

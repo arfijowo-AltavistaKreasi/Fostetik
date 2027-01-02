@@ -77,84 +77,96 @@ function sanitizeUser(user) {
   };
 }
 
-async function upsertGoogleUser(env, profile) {
-  const now = Date.now();
-  const existing = await env.DB.prepare('SELECT * FROM users WHERE google_sub = ?').bind(profile.sub).first();
-  if (existing) {
-    await env.DB.prepare('UPDATE users SET email = ?, name = ?, updated_at = ? WHERE id = ?')
-      .bind(profile.email, profile.name || existing.name, now, existing.id)
-      .run();
-    return { ...existing, email: profile.email, name: profile.name || existing.name, updated_at: now };
-  }
-  const id = crypto.randomUUID();
-  await env.DB.prepare(
-    `INSERT INTO users (id, google_sub, email, name, plan, quota_limit, quota_used, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'free', 500, 0, ?, ?)`
-  )
-    .bind(id, profile.sub, profile.email, profile.name || '', now, now)
-    .run();
-  return {
-    id,
-    google_sub: profile.sub,
-    email: profile.email,
-    name: profile.name || '',
-    whatsapp: null,
-    plan: 'free',
-    plan_started_at: null,
-    plan_expires_at: null,
-    quota_limit: 500,
-    quota_used: 0,
-    created_at: now,
-    updated_at: now,
-  };
+function bytesToBase64(bytes) {
+  return btoa(String.fromCharCode(...bytes));
+}
+
+function base64ToBytes(value) {
+  return Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+}
+
+async function hashPassword(password, saltBase64) {
+  const salt = saltBase64 ? base64ToBytes(saltBase64) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    key,
+    256
+  );
+  return { salt: bytesToBase64(salt), hash: bytesToBase64(new Uint8Array(bits)) };
+}
+
+async function verifyPassword(password, saltBase64, hashBase64) {
+  const result = await hashPassword(password, saltBase64);
+  return result.hash === hashBase64;
+}
+
+async function getUserByEmail(env, email) {
+  return env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
 }
 
 async function handleApi(request, env, url) {
   const path = url.pathname;
   const method = request.method;
 
-  if (path === '/api/auth/google/start' && method === 'GET') {
-    const state = randomToken();
-    const redirectUri = `${url.origin}/api/auth/google/callback`;
-    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-    authUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID);
-    authUrl.searchParams.set('redirect_uri', redirectUri);
-    authUrl.searchParams.set('response_type', 'code');
-    authUrl.searchParams.set('scope', 'openid email profile');
-    authUrl.searchParams.set('state', state);
+  if (path === '/api/auth/register' && method === 'POST') {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'data_tidak_valid' }, 400);
+    }
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    const name = String(body.name || '').trim();
+    if (!email || !password || password.length < 6) {
+      return json({ error: 'data_tidak_lengkap' }, 400);
+    }
+    const existing = await getUserByEmail(env, email);
+    if (existing) return json({ error: 'email_sudah_terdaftar' }, 409);
+    const { salt, hash } = await hashPassword(password);
+    const id = crypto.randomUUID();
+    const now = Date.now();
+    await env.DB.prepare(
+      `INSERT INTO users (id, email, name, plan, quota_limit, quota_used, password_hash, password_salt, created_at, updated_at)
+       VALUES (?, ?, ?, 'free', 500, 0, ?, ?, ?, ?)`
+    )
+      .bind(id, email, name, hash, salt, now, now)
+      .run();
+
+    const sessionToken = randomToken();
+    const tokenHash = await sha256(sessionToken);
+    const sessionId = crypto.randomUUID();
+    const expiresAt = now + SESSION_DAYS * 24 * 60 * 60 * 1000;
+    await env.DB.prepare(
+      'INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+    )
+      .bind(sessionId, id, tokenHash, expiresAt, now)
+      .run();
+
     const secure = url.protocol === 'https:';
-    return redirect(authUrl.toString(), 302, [cookieString('oauth_state', state, 600, secure)]);
+    return json({ ok: true }, 200, {
+      'Set-Cookie': cookieString('fostetik_session', sessionToken, SESSION_DAYS * 24 * 60 * 60, secure),
+    });
   }
 
-  if (path === '/api/auth/google/callback' && method === 'GET') {
-    const code = url.searchParams.get('code');
-    const state = url.searchParams.get('state');
-    const cookieState = getCookie(request, 'oauth_state');
-    if (!code || !state || !cookieState || state !== cookieState) {
-      return json({ error: 'state_tidak_valid' }, 400);
+  if (path === '/api/auth/login' && method === 'POST') {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'data_tidak_valid' }, 400);
     }
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    if (!email || !password) return json({ error: 'data_tidak_lengkap' }, 400);
+    const user = await getUserByEmail(env, email);
+    if (!user || !user.password_salt || !user.password_hash) {
+      return json({ error: 'login_gagal' }, 401);
+    }
+    const ok = await verifyPassword(password, user.password_salt, user.password_hash);
+    if (!ok) return json({ error: 'login_gagal' }, 401);
 
-    const redirectUri = `${url.origin}/api/auth/google/callback`;
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: redirectUri,
-        grant_type: 'authorization_code',
-      }),
-    });
-    if (!tokenRes.ok) return json({ error: 'token_gagal' }, 400);
-    const tokenData = await tokenRes.json();
-    const userRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` },
-    });
-    if (!userRes.ok) return json({ error: 'profil_gagal' }, 400);
-    const profile = await userRes.json();
-
-    const user = await upsertGoogleUser(env, profile);
     const sessionToken = randomToken();
     const tokenHash = await sha256(sessionToken);
     const sessionId = crypto.randomUUID();
@@ -166,11 +178,9 @@ async function handleApi(request, env, url) {
       .run();
 
     const secure = url.protocol === 'https:';
-    const cookies = [
-      cookieString('fostetik_session', sessionToken, SESSION_DAYS * 24 * 60 * 60, secure),
-      `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`,
-    ];
-    return redirect('/user', 302, cookies);
+    return json({ ok: true }, 200, {
+      'Set-Cookie': cookieString('fostetik_session', sessionToken, SESSION_DAYS * 24 * 60 * 60, secure),
+    });
   }
 
   if (path === '/api/auth/logout' && method === 'GET') {

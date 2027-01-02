@@ -13,14 +13,18 @@
     <p class="app-sub">Verifikasi pengguna Pro secara manual.</p>
 
     <section id="adminLoginBox" class="card" style="padding:1rem;margin:1rem 0;">
-      <p>Anda belum masuk sebagai admin.</p>
-      <a class="btn btn--gold" href="/api/auth/google/start">Masuk dengan Google</a>
+      <p>Masuk dengan akun admin.</p>
+      <label>Email <input id="adminEmail" type="email" required></label>
+      <label>Password <input id="adminPassword" type="password" required></label>
+      <button id="adminLoginBtn" class="btn btn--gold" type="button">Masuk</button>
+      <p id="adminMsg" style="margin-top:.5rem;color:#b00;"></p>
     </section>
 
     <section id="adminBox" hidden>
       <div style="margin:1rem 0;">
         <button id="refreshBtn" class="btn btn--outline" type="button">Muat Ulang</button>
         <button id="printBtn" class="btn btn--outline" type="button">Cetak PDF</button>
+        <button id="adminLogoutBtn" class="btn btn--outline" type="button">Keluar</button>
       </div>
 
       <h2>Permintaan Pro Menunggu</h2>
