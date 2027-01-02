@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fostetik.arfijowo.workers.dev/sitemap.xml
+Sitemap: https://fostetik.biz.id/sitemap.xml

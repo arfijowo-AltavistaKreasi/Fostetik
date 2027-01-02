@@ -1,7 +1,7 @@
 // Satu tempat untuk alamat situs dan keterangan halaman (judul tab + deskripsi).
 // Ganti SITE_URL di sini saat pindah ke domain khusus, lalu sesuaikan robots.txt dan sitemap.xml.
 
-export const SITE_URL = 'https://fostetik.arfijowo.workers.dev';
+export const SITE_URL = 'https://fostetik.biz.id';
 
 export const PAGE_META = {
   '/': {
