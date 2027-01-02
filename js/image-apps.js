@@ -225,7 +225,7 @@ export function initImageApps(hooks) {
 
   function addFiles(app, fileList) {
     if (app.state.busy) {
-      showToast('Tunggu proses selesai dulu ya.');
+      showToast('Tunggu proses selesai.');
       return;
     }
     const files = Array.from(fileList || []);
@@ -312,7 +312,7 @@ export function initImageApps(hooks) {
     const els = app.els;
     const openPicker = () => {
       if (app.state.busy) {
-        showToast('Tunggu proses selesai dulu ya.');
+        showToast('Tunggu proses selesai.');
         return;
       }
       els.input.click();
@@ -384,7 +384,7 @@ export function initImageApps(hooks) {
       : '';
     const errorLine =
       item.status === 'error'
-        ? `<p class="photo-card__error">${esc(item.error || 'Foto gagal diproses. Coba lagi ya.')}</p>`
+        ? `<p class="photo-card__error">${esc(item.error || 'Foto gagal diproses. Coba lagi.')}</p>`
         : '';
     const spin = item.status === 'processing' ? '<div class="photo-card__spinner" aria-hidden="true"></div>' : '';
     return `
@@ -652,8 +652,8 @@ export function initImageApps(hooks) {
           setProgress(app, total, total, `Selesai. PDF berisi ${total} halaman (${formatBytes(blob.size)}).`);
         } catch (err) {
           clearNotice(app);
-          showNotice(app, (err && err.message) || 'PDF gagal dibuat. Coba lagi ya.');
-          showToast((err && err.message) || 'PDF gagal dibuat. Coba lagi ya.');
+          showNotice(app, (err && err.message) || 'PDF gagal dibuat. Coba lagi.');
+          showToast((err && err.message) || 'PDF gagal dibuat. Coba lagi.');
         }
       } else if (app.multiMarkets && app.multiMarkets()) {
         // Ekspor multi-ukuran: tiap foto dibuat versi Shopee, Tokopedia, dan TikTok Shop.
@@ -680,7 +680,7 @@ export function initImageApps(hooks) {
               URL.revokeObjectURL(result.url);
               successByItem.set(item.id, (successByItem.get(item.id) || 0) + 1);
             } catch (err) {
-              if (!errorByItem.has(item.id)) errorByItem.set(item.id, (err && err.message) || 'Foto gagal diproses. Coba lagi ya.');
+              if (!errorByItem.has(item.id)) errorByItem.set(item.id, (err && err.message) || 'Foto gagal diproses. Coba lagi.');
             }
             step += 1;
             setProgress(app, step, totalSteps, `Memproses ${step} dari ${totalSteps} langkah…`);
@@ -695,7 +695,7 @@ export function initImageApps(hooks) {
             okCount += 1;
           } else {
             item.status = 'error';
-            item.error = errorByItem.get(item.id) || 'Foto gagal diproses. Coba lagi ya.';
+            item.error = errorByItem.get(item.id) || 'Foto gagal diproses. Coba lagi.';
           }
         }
         if (okCount > 0) {
@@ -718,8 +718,8 @@ export function initImageApps(hooks) {
             );
           } catch (err) {
             clearNotice(app);
-            showNotice(app, 'File ZIP gagal dibuat. Coba proses lagi ya.');
-            showToast('File ZIP gagal dibuat. Coba lagi ya.');
+            showNotice(app, 'File ZIP gagal dibuat. Coba proses lagi.');
+            showToast('File ZIP gagal dibuat. Coba lagi.');
           }
         } else {
           resetProgress(app);
@@ -745,7 +745,7 @@ export function initImageApps(hooks) {
             okCount += 1;
           } catch (err) {
             item.status = 'error';
-            item.error = (err && err.message) || 'Foto gagal diproses. Coba lagi ya.';
+            item.error = (err && err.message) || 'Foto gagal diproses. Coba lagi.';
           }
           setProgress(app, i + 1, total, `Memproses ${i + 1} dari ${total} foto…`);
         }
@@ -778,8 +778,8 @@ export function initImageApps(hooks) {
             );
           } catch (err) {
             clearNotice(app);
-            showNotice(app, 'File ZIP gagal dibuat. Coba proses lagi ya.');
-            showToast('File ZIP gagal dibuat. Coba lagi ya.');
+            showNotice(app, 'File ZIP gagal dibuat. Coba proses lagi.');
+            showToast('File ZIP gagal dibuat. Coba lagi.');
           }
         } else {
           resetProgress(app);
@@ -897,7 +897,7 @@ export function initImageApps(hooks) {
       },
       validate: (job) => {
         if (job.format === 'png' || job.format === 'jpg' || job.format === 'webp') return null;
-        return 'Pilih format hasil JPG, WebP, atau PNG ya.';
+        return 'Pilih format hasil JPG, WebP, atau PNG.';
       },
       extraUpdate: () => {
         const job = app.readJob();
@@ -906,7 +906,7 @@ export function initImageApps(hooks) {
         els.qualityNum.disabled = app.state.busy || png;
         els.target.disabled = app.state.busy || png;
         els.qualityHint.textContent = png
-          ? 'PNG tidak memakai slider kualitas. Ukuran file PNG mengikuti isi fotonya.'
+          ? 'PNG tidak menggunakan slider kualitas. Ukuran file PNG mengikuti isi fotonya.'
           : 'Berlaku untuk JPG dan WebP. Angka lebih kecil membuat file lebih ringan.';
         els.targetHint.textContent = png
           ? 'Target ukuran tidak berlaku untuk PNG. Pilih JPG atau WebP untuk memakai target.'
@@ -1023,7 +1023,7 @@ export function initImageApps(hooks) {
           const h = clampInt(els.ratioH.value, 1, 1000, 0);
           if (!w || !h) return 'Isi angka rasio antara 1 sampai 1000 ya. Contoh: 5 dan 7 untuk rasio 5 : 7.';
           const dup = existingRatioKey(w, h);
-          if (dup) return `Rasio ${w} : ${h} sama dengan ${dup} yang sudah ada di pilihan. Pilih ${dup} di daftar rasio ya.`;
+          if (dup) return `Rasio ${w} : ${h} sama dengan ${dup} yang sudah ada di pilihan. Pilih ${dup} di daftar rasio.`;
         }
         return null;
       },
@@ -1294,9 +1294,9 @@ export function initImageApps(hooks) {
         };
       },
       validate: (job) => {
-        if (!job.wmTextOn && !job.wmLogoOn) return 'Aktifkan watermark tulisan atau watermark logo dulu ya.';
-        if (job.wmTextOn && !String(job.wmText || '').trim()) return 'Isi teks watermark dulu ya.';
-        if (job.wmLogoOn && !job.logo) return 'Upload logo watermark dulu ya.';
+        if (!job.wmTextOn && !job.wmLogoOn) return 'Aktifkan watermark tulisan atau watermark logo terlebih dahulu.';
+        if (job.wmTextOn && !String(job.wmText || '').trim()) return 'Isi teks watermark terlebih dahulu.';
+        if (job.wmLogoOn && !job.logo) return 'Upload logo watermark terlebih dahulu.';
         return null;
       },
       isBlocked: (job) => {
@@ -1308,9 +1308,9 @@ export function initImageApps(hooks) {
       },
       blockedHint: (job) => {
         if (!job) return '';
-        if (!job.wmTextOn && !job.wmLogoOn) return 'Aktifkan watermark tulisan atau watermark logo dulu ya.';
-        if (job.wmTextOn && !String(job.wmText || '').trim()) return 'Isi teks watermark dulu ya.';
-        if (job.wmLogoOn && !job.logo) return 'Upload logo watermark dulu ya.';
+        if (!job.wmTextOn && !job.wmLogoOn) return 'Aktifkan watermark tulisan atau watermark logo terlebih dahulu.';
+        if (job.wmTextOn && !String(job.wmText || '').trim()) return 'Isi teks watermark terlebih dahulu.';
+        if (job.wmLogoOn && !job.logo) return 'Upload logo watermark terlebih dahulu.';
         return '';
       },
       extraUpdate: () => {
@@ -1540,7 +1540,7 @@ export function initImageApps(hooks) {
       const p = presets[Number(presetSelect.value)];
       if (p) {
         applyPreset(p);
-        showToast(`Preset "${p.name}" dipakai.`);
+        showToast(`Preset "${p.name}" digunakan.`);
       }
     });
     presetSaveBtn.addEventListener('click', () => {
@@ -1561,7 +1561,7 @@ export function initImageApps(hooks) {
         presets[idx] = snap;
       } else {
         if (presets.length >= 8) {
-          showToast('Maksimal 8 preset tersimpan. Hapus salah satu dulu.');
+          showToast('Maksimal 8 preset tersimpan. Hapus salah satu terlebih dahulu.');
           return;
         }
         presets.push(snap);
@@ -1600,7 +1600,7 @@ export function initImageApps(hooks) {
       els.logoInput.value = '';
       if (!file) return;
       if (!photoInfo(file)) {
-        showNotice(app, 'File logo harus berupa gambar JPG, PNG, atau WebP. Coba pilih file lain ya.');
+        showNotice(app, 'File logo harus berupa gambar JPG, PNG, atau WebP. Coba pilih file lain.');
         showToast('File logo harus berupa gambar.');
         return;
       }
@@ -1619,7 +1619,7 @@ export function initImageApps(hooks) {
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
-        showNotice(app, 'Logo tidak bisa dibaca. Coba pilih file logo lain ya.');
+        showNotice(app, 'Logo tidak bisa dibaca. Coba pilih file logo lain.');
         showToast('Logo tidak bisa dibaca.');
       };
       img.src = url;

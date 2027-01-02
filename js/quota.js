@@ -74,7 +74,7 @@ export function checkBatch(count) {
       remaining,
       message:
         remaining === 0
-          ? 'Jatah gratis bulan ini sudah habis. Jatah kembali bulan depan, atau upgrade ke Pro buat lanjut sekarang.'
+          ? 'Jatah gratis bulan ini sudah habis. Jatah kembali bulan depan, atau upgrade ke Pro untuk melanjutkan sekarang.'
           : `Sisa jatah gratis bulan ini tinggal ${remaining} foto, sedangkan foto yang dipilih ${n} foto. Kurangi foto yang dipilih, atau upgrade ke Pro.`,
     };
   }

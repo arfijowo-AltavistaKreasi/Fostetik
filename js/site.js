@@ -6,9 +6,9 @@ export const SITE_URL = 'https://fostetik.arfijowo.workers.dev';
 export const PAGE_META = {
   '/': {
     page: 'home',
-    title: 'Fostetik - Alat foto buat jualan online',
+    title: 'Fostetik - Alat foto untuk jualan online',
     description:
-      'Fostetik: alat foto buat jualan online. Kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami.',
+      'Fostetik: alat foto untuk jualan online. Kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami.',
   },
   '/compress-format': {
     page: 'compress',
@@ -26,7 +26,7 @@ export const PAGE_META = {
     page: 'watermark',
     title: 'Watermark Custom - Fostetik',
     description:
-      'Kasih tulisan atau logo toko Anda di banyak foto sekaligus. Atur isi teks, posisi, ukuran, dan transparansi watermark sesuai gaya jualanmu. Gratis dan tanpa daftar.',
+      'Tambahkan tulisan atau logo toko Anda di banyak foto sekaligus. Atur isi teks, posisi, ukuran, dan transparansi watermark sesuai gaya jualan Anda. Gratis dan tanpa daftar.',
   },
   '/pdf-converter': {
     page: 'pdf',

@@ -64,7 +64,7 @@ async function prepareImage(file) {
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Perangkat ini belum bisa memproses foto. Coba pakai perangkat lain ya.');
+    if (!ctx) throw new Error('Perangkat ini belum bisa memproses foto. Coba gunakan perangkat lain.');
 
     // JPEG tidak punya transparansi: beri latar putih.
     ctx.fillStyle = '#FFFFFF';

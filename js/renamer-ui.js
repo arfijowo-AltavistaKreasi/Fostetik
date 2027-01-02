@@ -288,7 +288,7 @@ export function initRenamer(hooks) {
 
   function addFiles(fileList) {
     if (state.busy) {
-      showToast('Tunggu proses selesai dulu ya.');
+      showToast('Tunggu proses selesai.');
       return;
     }
     const files = Array.from(fileList || []);
@@ -563,8 +563,8 @@ export function initRenamer(hooks) {
     } catch (err) {
       revokeExport();
       resetProgress();
-      setNotice((err && err.message) || 'Gagal menyiapkan hasil. Coba lagi ya.');
-      showToast((err && err.message) || 'Gagal menyiapkan hasil. Coba lagi ya.');
+      setNotice((err && err.message) || 'Gagal menyiapkan hasil. Coba lagi.');
+      showToast((err && err.message) || 'Gagal menyiapkan hasil. Coba lagi.');
     } finally {
       state.busy = false;
       render();

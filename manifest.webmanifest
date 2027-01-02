@@ -1,7 +1,7 @@
 {
-  "name": "Fostetik - Alat foto buat jualan online",
+  "name": "Fostetik - Alat foto untuk jualan online",
   "short_name": "Fostetik",
-  "description": "Alat foto buat jualan online: kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami.",
+  "description": "Alat foto untuk jualan online: kompresi dan ubah format, resize dan crop, watermark, foto ke PDF, dan ganti nama banyak foto. Gratis, tanpa daftar. Foto Anda tidak disimpan di database kami.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "/",

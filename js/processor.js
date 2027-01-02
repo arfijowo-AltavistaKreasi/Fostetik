@@ -34,7 +34,7 @@ export function existingRatioKey(a, b) {
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const FONT_STACK = '"Plus Jakarta Sans", "Inter", "Segoe UI", Arial, sans-serif';
 
-const UNSUPPORTED_MSG = 'Format foto tidak didukung. Pakai file JPG, PNG, atau WebP ya.';
+const UNSUPPORTED_MSG = 'Format foto tidak didukung. Gunakan file JPG, PNG, atau WebP.';
 
 /** Ekstensi huruf kecil, misalnya "jpg", "png", "webp". */
 export function extOf(name) {
@@ -77,7 +77,7 @@ async function loadSource(file) {
     img.decoding = 'async';
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error('Foto tidak dapat dibaca. Coba pilih foto lain ya.'));
+      img.onerror = () => reject(new Error('Foto tidak dapat dibaca. Coba pilih foto lain.'));
       img.src = url;
     });
     return {
@@ -95,7 +95,7 @@ async function loadSource(file) {
 function canvasBlob(canvas, mime, quality) {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error('Foto gagal diproses. Coba lagi ya.'))),
+      (b) => (b ? resolve(b) : reject(new Error('Foto gagal diproses. Coba lagi.'))),
       mime,
       quality
     );
@@ -201,7 +201,7 @@ export async function processJob(item, index, job) {
   try {
     const sw = source.w;
     const sh = source.h;
-    if (!sw || !sh) throw new Error('Ukuran foto tidak terbaca. Coba pilih foto lain ya.');
+    if (!sw || !sh) throw new Error('Ukuran foto tidak terbaca. Coba pilih foto lain.');
     item.width = sw;
     item.height = sh;
 
@@ -270,7 +270,7 @@ export async function processJob(item, index, job) {
     canvas.width = tw;
     canvas.height = th;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Perangkat ini belum bisa memproses foto. Coba pakai perangkat lain ya.');
+    if (!ctx) throw new Error('Perangkat ini belum bisa memproses foto. Coba gunakan perangkat lain.');
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -308,7 +308,7 @@ export async function processJob(item, index, job) {
     let note = '';
 
     if (job.type === 'compress' && (format === 'webp') && blob.type !== 'image/webp') {
-      throw new Error('Perangkat ini belum bisa mengubah ke WebP. Pilih JPG atau PNG ya.');
+      throw new Error('Perangkat ini belum bisa mengubah ke WebP. Pilih JPG atau PNG.');
     }
 
     // Kompresi dengan target ukuran: cari kualitas tertinggi yang masih di bawah target.
@@ -339,7 +339,7 @@ export async function processJob(item, index, job) {
     // Bila format sama dan hasil justru lebih besar, pakai file asli agar file tidak membengkak.
     if (job.type === 'compress' && mime === info.mime && blob.size >= file.size) {
       blob = file;
-      note = 'File sudah optimal, jadi file asli dipakai.';
+      note = 'File sudah optimal, jadi file asli digunakan.';
     }
 
     const pad = String(index + 1).padStart(3, '0');
