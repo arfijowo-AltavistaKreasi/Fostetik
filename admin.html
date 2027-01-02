@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin - Fostetik</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="container" style="max-width:1100px;margin:0 auto;padding:2rem 1rem;">
+    <a class="back-link" href="/">← Beranda</a>
+    <h1>Dashboard Admin</h1>
+    <p class="app-sub">Verifikasi pengguna Pro secara manual.</p>
+
+    <section id="adminLoginBox" class="card" style="padding:1rem;margin:1rem 0;">
+      <p>Anda belum masuk sebagai admin.</p>
+      <a class="btn btn--gold" href="/api/auth/google/start">Masuk dengan Google</a>
+    </section>
+
+    <section id="adminBox" hidden>
+      <div style="margin:1rem 0;">
+        <button id="refreshBtn" class="btn btn--outline" type="button">Muat Ulang</button>
+        <button id="printBtn" class="btn btn--outline" type="button">Cetak PDF</button>
+      </div>
+
+      <h2>Permintaan Pro Menunggu</h2>
+      <div id="requestsBox"></div>
+
+      <h2>Daftar Pengguna</h2>
+      <div style="overflow:auto;">
+        <table id="usersTable" border="1" cellpadding="6" style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th>Nama</th><th>Email</th><th>WhatsApp</th><th>Paket</th><th>Berakhir</th><th>Jatah</th><th>Status Request</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

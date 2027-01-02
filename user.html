@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akun Saya - Fostetik</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="container" style="max-width:760px;margin:0 auto;padding:2rem 1rem;">
+    <a class="back-link" href="/">← Beranda</a>
+    <h1>Akun Saya</h1>
+    <p class="app-sub">Masuk dengan Google untuk melihat status paket, jatah, dan masa berlaku Pro.</p>
+
+    <section id="loginBox" class="card" style="padding:1rem;margin:1rem 0;">
+      <p>Anda belum masuk.</p>
+      <a class="btn btn--gold" href="/api/auth/google/start">Masuk dengan Google</a>
+    </section>
+
+    <section id="accountBox" hidden class="card" style="padding:1rem;margin:1rem 0;">
+      <h2>Profil</h2>
+      <p><strong>Nama:</strong> <span id="userName"></span></p>
+      <p><strong>Email:</strong> <span id="userEmail"></span></p>
+      <p><strong>Paket:</strong> <span id="userPlan"></span></p>
+      <p><strong>Masa berlaku:</strong> <span id="userExpiry"></span></p>
+      <p><strong>Jatah:</strong> <span id="userQuota"></span></p>
+      <button id="logoutBtn" class="btn btn--outline" type="button">Keluar</button>
+    </section>
+
+    <section id="proBox" hidden class="card" style="padding:1rem;margin:1rem 0;">
+      <h2>Upgrade Pro</h2>
+      <p>Pilih paket, isi data, lalu scan QRIS dan konfirmasi ke WhatsApp admin.</p>
+      <label>Paket
+        <select id="proPlan">
+          <option value="bulanan">Pro Bulanan - Rp6.000</option>
+          <option value="tahunan">Pro Tahunan - Rp60.000</option>
+        </select>
+      </label>
+      <label>Nama <input id="proName" type="text" required></label>
+      <label>Nomor WhatsApp <input id="proWa" type="text" required></label>
+      <label>Email <input id="proEmail" type="email" required></label>
+      <button id="proSubmit" class="btn btn--gold" type="button">Kirim Data</button>
+      <div id="qrisBox" hidden style="margin-top:1rem;">
+        <p><strong>Silakan scan QRIS pembayaran.</strong></p>
+        <p>Setelah bayar, konfirmasi ke WhatsApp admin: +62 856-4162-7571</p>
+        <p>Status: <span id="proStatus">menunggu verifikasi</span></p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/user.js"></script>
+</body>
+</html>
